@@ -1,0 +1,44 @@
+{{define "content"}}
+<div class="max-w-2xl">
+  <a href="/admin/students" class="text-sm link">← Ученики</a>
+  <h1 class="h1 mt-2">Добавить учеников списком</h1>
+
+  {{if not .Data.Groups}}
+  <div class="card mt-6 text-slate-600">
+    Сначала <a class="link" href="/admin/groups">создайте группу</a>.
+  </div>
+  {{else}}
+  <form method="post" action="/admin/students/bulk" class="card mt-6 space-y-4" data-busy-on-submit>
+    {{template "error_box" .Data.Error}}
+    {{with .Data.LineErrors}}
+    <ul class="text-sm text-red-700 list-disc list-inside -mt-2 space-y-1">
+      {{range .}}<li>{{if .LineNo}}Строка {{.LineNo}}{{if .Text}} («{{.Text}}»){{end}}: {{end}}{{.Reason}}</li>{{end}}
+    </ul>
+    {{end}}
+
+    <div>
+      <label class="label" for="group">Группа</label>
+      <select class="input" id="group" name="group" required>
+        <option value="">— выберите —</option>
+        {{template "group_options" (dict "Groups" .Data.Groups "Selected" .Data.GroupID)}}
+      </select>
+    </div>
+
+    <div>
+      <label class="label" for="list">Список учеников</label>
+      <textarea class="input font-mono text-sm" id="list" name="list" rows="12" required
+                placeholder="Кенжебаева Аружан&#10;Иванов Пётр&#10;Сәрсенов Нұрлан">{{.Data.List}}</textarea>
+      <p class="hint">
+        По одному на строку: <b>Фамилия Имя</b> (отчество можно, оно не сохраняется).
+        Можно вставить колонки из Excel или CSV: <code>Фамилия,Имя</code> или <code>Фамилия;Имя</code>.
+        Не больше {{.Data.Max}} за раз.
+      </p>
+    </div>
+
+    <p class="text-sm text-slate-600">Логины и пароли сгенерируются автоматически. После создания откроется страница с карточками доступа для печати.</p>
+
+    <button class="btn-primary">Создать учеников</button>
+  </form>
+  {{end}}
+</div>
+{{end}}

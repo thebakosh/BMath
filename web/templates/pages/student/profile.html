@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1 class="h1">Профиль</h1>
+
+<div class="card mt-6 max-w-lg">
+  <dl class="divide-y divide-slate-100">
+    <div class="py-3 flex justify-between gap-4"><dt class="text-slate-500">Имя</dt><dd class="font-medium">{{.User.FirstName}}</dd></div>
+    <div class="py-3 flex justify-between gap-4"><dt class="text-slate-500">Фамилия</dt><dd class="font-medium">{{or .User.LastName "—"}}</dd></div>
+    <div class="py-3 flex justify-between gap-4"><dt class="text-slate-500">Группа</dt><dd class="font-medium">{{or .Data.GroupName "—"}}</dd></div>
+    <div class="py-3 flex justify-between gap-4"><dt class="text-slate-500">Логин</dt><dd class="font-mono">{{.User.Login}}</dd></div>
+  </dl>
+  <p class="hint mt-3">Чтобы изменить имя или группу, обратись к учителю.</p>
+  <a href="/profile/password" class="btn-light mt-5">Сменить пароль</a>
+</div>
+{{end}}

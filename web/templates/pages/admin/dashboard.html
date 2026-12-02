@@ -1,0 +1,32 @@
+{{define "content"}}
+<h1 class="h1">Дашборд</h1>
+<p class="text-slate-500 mt-1">Здравствуйте! Здесь сводка по платформе.</p>
+
+<div class="grid gap-4 grid-cols-2 md:grid-cols-4 mt-6">
+  <a href="/admin/students" class="card hover:border-indigo-300 transition">
+    <div class="text-sm text-slate-500">Учеников</div>
+    <div class="text-3xl font-bold mt-1">{{.Data.Students}}</div>
+  </a>
+  <a href="/admin/groups" class="card hover:border-indigo-300 transition">
+    <div class="text-sm text-slate-500">Групп</div>
+    <div class="text-3xl font-bold mt-1">{{.Data.Groups}}</div>
+  </a>
+  <div class="card opacity-60" title="Появится на этапе 2">
+    <div class="text-sm text-slate-500">Тем</div>
+    <div class="text-3xl font-bold mt-1">—</div>
+  </div>
+  <div class="card opacity-60" title="Появится на этапе 2">
+    <div class="text-sm text-slate-500">Задач</div>
+    <div class="text-3xl font-bold mt-1">—</div>
+  </div>
+</div>
+
+<div class="card mt-6">
+  <h2 class="font-semibold text-lg">Быстрый старт</h2>
+  <ol class="list-decimal list-inside text-slate-700 mt-3 space-y-2">
+    <li><a class="link" href="/admin/groups">Создайте группу</a> (например «6А»).</li>
+    <li><a class="link" href="/admin/students/bulk">Добавьте учеников списком</a> — логины и пароли сгенерируются сами.</li>
+    <li>Распечатайте карточки доступа, разрежьте и раздайте на уроке.</li>
+  </ol>
+</div>
+{{end}}

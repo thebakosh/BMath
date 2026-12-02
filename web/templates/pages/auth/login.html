@@ -1,0 +1,31 @@
+{{define "content"}}
+<div class="min-h-[70vh] flex items-center justify-center">
+  <div class="w-full max-w-sm">
+    <div class="text-center mb-6">
+      <div class="text-4xl font-extrabold text-indigo-600">B<span class="text-slate-900">Math</span></div>
+      <p class="text-slate-500 mt-1">Решай задачи — получай BCoin 🪙</p>
+    </div>
+
+    <form method="post" action="/login" class="card space-y-4">
+      <h1 class="text-xl font-semibold text-center">Вход</h1>
+      {{template "error_box" .Data.Error}}
+      <input type="hidden" name="next" value="{{.Data.Next}}">
+
+      <div>
+        <label class="label" for="login">Логин</label>
+        <input class="input" id="login" name="login" value="{{.Data.Login}}" required
+               autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus>
+      </div>
+      <div>
+        <label class="label" for="password">Пароль</label>
+        <input class="input" id="password" name="password" type="password" required autocomplete="current-password">
+      </div>
+
+      <button class="btn-primary w-full py-2.5">Войти</button>
+      <p class="text-xs text-center text-slate-500">
+        Логин и пароль выдаёт учитель. Забыл пароль — напиши учителю, он его сбросит.
+      </p>
+    </form>
+  </div>
+</div>
+{{end}}

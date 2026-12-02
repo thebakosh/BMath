@@ -1,0 +1,48 @@
+{{define "layout"}}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · BMath</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @layer components {
+      .card        { @apply bg-white rounded-2xl border border-slate-200 shadow-sm p-5; }
+      .btn         { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed; }
+      .btn-primary { @apply btn bg-indigo-600 text-white hover:bg-indigo-700; }
+      .btn-light   { @apply btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50; }
+      .btn-danger  { @apply btn bg-white text-red-600 border border-red-200 hover:bg-red-50; }
+      .btn-sm      { @apply px-2.5 py-1 text-xs; }
+      .label       { @apply block text-sm font-medium text-slate-700 mb-1; }
+      .input       { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500; }
+      .hint        { @apply text-xs text-slate-500 mt-1; }
+      .alert-err   { @apply rounded-lg border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm; }
+      .alert-ok    { @apply rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 px-4 py-3 text-sm; }
+      .h1          { @apply text-2xl font-bold text-slate-900; }
+      .link        { @apply text-indigo-600 hover:text-indigo-800 hover:underline; }
+    }
+  </style>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+
+  <link rel="stylesheet" href="/static/app.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex flex-col antialiased">
+  {{if .User}}{{template "nav" .}}{{end}}
+
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
+    {{template "flash" .Flash}}
+    {{template "content" .}}
+  </main>
+
+  <footer class="print:hidden text-center text-xs text-slate-400 py-6">
+    BMath — математика с BCoin 🪙
+  </footer>
+</body>
+</html>{{end}}

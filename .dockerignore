@@ -1,0 +1,7 @@
+.git
+.env
+.idea
+.vscode
+*.md
+bmath
+bmath.exe

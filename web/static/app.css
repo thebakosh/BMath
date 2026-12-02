@@ -1,0 +1,20 @@
+/* Дополнительные стили поверх Tailwind. */
+
+/* Печать карточек доступа: 2 колонки, линии для разрезания, без разрывов внутри карточки. */
+@media print {
+  @page { margin: 10mm; }
+  body { background: #fff !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  .access-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-color: #94a3b8 !important;
+    margin: -1px 0 0 -1px; /* соседние пунктирные линии сливаются в одну */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* HTMX: индикатор загрузки */
+.htmx-request .htmx-indicator { opacity: 1; }
+.htmx-indicator { opacity: 0; transition: opacity 150ms; }

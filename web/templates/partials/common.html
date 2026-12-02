@@ -1,0 +1,15 @@
+{{define "flash"}}{{with .}}
+<div class="{{if eq .Kind "ok"}}alert-ok{{else}}alert-err{{end}} mb-5 print:hidden" role="status">{{.Text}}</div>
+{{end}}{{end}}
+
+{{define "error_box"}}{{with .}}
+<div class="alert-err mb-4" role="alert">{{.}}</div>
+{{end}}{{end}}
+
+{{/* HTMX-фрагмент: подсказка логина на форме «Новый ученик» */}}
+{{define "login_hint"}}{{if .}}Если оставить пустым, логин будет: <b class="font-mono text-slate-700">{{.}}</b>{{else}}Если оставить пустым, логин сгенерируется из имени и фамилии{{end}}{{end}}
+
+{{define "group_options"}}
+  {{$sel := .Selected}}
+  {{range .Groups}}<option value="{{.ID.Hex}}" {{if eq .ID.Hex $sel}}selected{{end}}>{{.Name}}</option>{{end}}
+{{end}}

@@ -1,0 +1,17 @@
+# секреты
+.env
+
+# сборка
+/bmath
+/bmath.exe
+/bin/
+/tmp/
+
+# IDE / ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# спецификация (локально, не в репозитории)
+SPEC.md

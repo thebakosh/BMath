@@ -1,0 +1,69 @@
+{{define "content"}}
+<div class="flex flex-wrap items-center gap-3">
+  <h1 class="h1 mr-auto">Ученики</h1>
+  <a href="/admin/students/new{{with .Data.Selected}}?group={{.}}{{end}}" class="btn-light">+ Добавить ученика</a>
+  <a href="/admin/students/bulk{{with .Data.Selected}}?group={{.}}{{end}}" class="btn-primary">+ Добавить списком</a>
+</div>
+
+<div class="flex flex-wrap items-end gap-3 mt-6">
+  <form method="get" action="/admin/students">
+    <label class="label" for="group">Группа</label>
+    <select class="input py-1.5 min-w-48" id="group" name="group" onchange="this.form.submit()">
+      <option value="">Все группы</option>
+      {{template "group_options" (dict "Groups" .Data.Groups "Selected" .Data.Selected)}}
+    </select>
+    <noscript><button class="btn-light btn-sm">Показать</button></noscript>
+  </form>
+
+  {{if .Data.Students}}
+  <form id="cards-form" method="get" action="/admin/students/cards" class="ml-auto">
+    <button class="btn-light" data-needs-selection disabled>🖨 Карточки выбранных</button>
+  </form>
+  {{end}}
+</div>
+
+{{if .Data.Students}}
+<div class="card mt-4 p-0 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-500 border-b border-slate-200">
+      <tr>
+        <th class="pl-5 py-3 w-8"><input type="checkbox" data-select-all aria-label="Выбрать всех"></th>
+        <th class="px-3 py-3 font-medium">Ученик</th>
+        <th class="px-3 py-3 font-medium">Группа</th>
+        <th class="px-3 py-3 font-medium">Логин</th>
+        <th class="px-3 py-3 font-medium text-right">BCoin</th>
+        <th class="px-3 py-3 font-medium">Активность</th>
+        <th class="px-5 py-3"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+    {{range .Data.Students}}
+      <tr class="{{if .Blocked}}opacity-50{{end}}">
+        <td class="pl-5 py-3"><input type="checkbox" name="ids" value="{{.ID.Hex}}" form="cards-form" data-select-item></td>
+        <td class="px-3 py-3 font-medium">
+          {{.FullName}}
+          {{if .MustChangePassword}}<span class="ml-1 text-xs text-slate-400" title="Ещё не менял пароль от учителя">• пароль от учителя</span>{{end}}
+          {{if .Blocked}}<span class="ml-1 text-xs text-red-500">заблокирован</span>{{end}}
+        </td>
+        <td class="px-3 py-3">{{or .GroupName "—"}}</td>
+        <td class="px-3 py-3 font-mono">{{.Login}}</td>
+        <td class="px-3 py-3 text-right font-semibold text-amber-700">{{.Coins}}</td>
+        <td class="px-3 py-3 text-slate-500 whitespace-nowrap">{{datetime .LastActiveAt}}</td>
+        <td class="px-5 py-3 text-right">
+          <form method="post" action="/admin/students/{{.ID.Hex}}/password"
+                onsubmit="return confirm('Сбросить пароль ученику {{.FullName}}? Старый пароль перестанет работать.')">
+            <button class="btn-light btn-sm whitespace-nowrap">Сбросить пароль</button>
+          </form>
+        </td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</div>
+<p class="hint mt-2">Всего: {{len .Data.Students}}. Карточки выбранных печатаются без паролей (в базе хранится только хеш) — чтобы выдать новый пароль, нажмите «Сбросить пароль».</p>
+{{else}}
+<div class="card mt-4 text-center text-slate-500 py-10">
+  {{if .Data.Groups}}Учеников пока нет.{{else}}Сначала <a class="link" href="/admin/groups">создайте группу</a>, потом добавьте учеников.{{end}}
+</div>
+{{end}}
+{{end}}
