@@ -19,6 +19,7 @@ type Config struct {
 	SessionSecret string // секрет для хеширования токенов сессий
 	SiteURL       string // адрес сайта для карточек доступа (если пусто — берётся из запроса)
 	CookieSecure  bool   // ставить cookie только по HTTPS (на Render — true)
+	SeedDemo      bool   // при пустой базе создать демо-темы с задачами
 }
 
 const devSessionSecret = "dev-insecure-secret-change-me"
@@ -36,6 +37,7 @@ func Load() (*Config, error) {
 		SessionSecret: os.Getenv("SESSION_SECRET"),
 		SiteURL:       strings.TrimRight(os.Getenv("SITE_URL"), "/"),
 		CookieSecure:  getbool("COOKIE_SECURE", false),
+		SeedDemo:      getbool("SEED_DEMO", false),
 	}
 
 	if cfg.SessionSecret == "" {

@@ -1,0 +1,15 @@
+{{define "content"}}
+<div class="max-w-xl">
+  <a href="/admin/topics" class="text-sm link">← Темы</a>
+  <h1 class="h1 mt-2">Новая тема</h1>
+
+  <form method="post" action="/admin/topics/new" class="card mt-6 space-y-4">
+    {{template "error_box" .Data.Error}}
+    {{template "topic_fields" (dict "Topic" .Data.Topic "Grades" .Data.Grades)}}
+    <div class="flex gap-3 pt-2">
+      <button class="btn-primary">Создать тему</button>
+      <a href="/admin/topics" class="btn-light">Отмена</a>
+    </div>
+  </form>
+</div>
+{{end}}

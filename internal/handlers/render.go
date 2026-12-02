@@ -153,6 +153,7 @@ func templateFuncs(loc *time.Location) template.FuncMap {
 	return template.FuncMap{
 		// plural 5 "ученик" "ученика" "учеников" → «учеников»
 		"plural": plural,
+		"add":    func(a, b int) int { return a + b },
 		"datetime": func(t *time.Time) string {
 			if t == nil || t.IsZero() {
 				return "—"

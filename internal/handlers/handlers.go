@@ -28,6 +28,7 @@ type Deps struct {
 	Auth     *service.Auth
 	Students *service.Students
 	Groups   *service.Groups
+	Content  *service.Content
 	Users    *repo.Users
 }
 
@@ -39,6 +40,7 @@ type Handlers struct {
 	auth     *service.Auth
 	students *service.Students
 	groups   *service.Groups
+	content  *service.Content
 	users    *repo.Users
 	creds    *service.CredStore
 	guard    *service.LoginGuard
@@ -53,6 +55,7 @@ func New(d Deps) *Handlers {
 		auth:     d.Auth,
 		students: d.Students,
 		groups:   d.Groups,
+		content:  d.Content,
 		users:    d.Users,
 		creds:    service.NewCredStore(2 * time.Hour),
 		guard:    service.NewLoginGuard(10, 15*time.Minute),
@@ -104,6 +107,19 @@ func (h *Handlers) Routes() http.Handler {
 				r.Get("/students/cards", h.AdminCards)
 				r.Get("/students/suggest-login", h.AdminSuggestLogin)
 				r.Post("/students/{id}/password", h.AdminResetPassword)
+
+				r.Get("/topics", h.AdminTopics)
+				r.Get("/topics/new", h.AdminTopicNewPage)
+				r.Post("/topics/new", h.AdminTopicCreate)
+				r.Get("/topics/{id}", h.AdminTopic)
+				r.Post("/topics/{id}", h.AdminTopicUpdate)
+				r.Post("/topics/{id}/delete", h.AdminTopicDelete)
+				r.Get("/topics/{id}/tasks/new", h.AdminTaskNewPage)
+				r.Post("/topics/{id}/tasks/new", h.AdminTaskCreate)
+				r.Get("/topics/{id}/tasks/{taskID}", h.AdminTaskEditPage)
+				r.Post("/topics/{id}/tasks/{taskID}", h.AdminTaskUpdate)
+				r.Post("/topics/{id}/tasks/{taskID}/delete", h.AdminTaskDelete)
+				r.Post("/topics/{id}/tasks/{taskID}/move", h.AdminTaskMove)
 			})
 		})
 

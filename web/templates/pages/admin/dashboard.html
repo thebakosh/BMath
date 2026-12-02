@@ -11,14 +11,14 @@
     <div class="text-sm text-slate-500">Групп</div>
     <div class="text-3xl font-bold mt-1">{{.Data.Groups}}</div>
   </a>
-  <div class="card opacity-60" title="Появится на этапе 2">
+  <a href="/admin/topics" class="card hover:border-indigo-300 transition">
     <div class="text-sm text-slate-500">Тем</div>
-    <div class="text-3xl font-bold mt-1">—</div>
-  </div>
-  <div class="card opacity-60" title="Появится на этапе 2">
+    <div class="text-3xl font-bold mt-1">{{.Data.Topics}}</div>
+  </a>
+  <a href="/admin/topics" class="card hover:border-indigo-300 transition">
     <div class="text-sm text-slate-500">Задач</div>
-    <div class="text-3xl font-bold mt-1">—</div>
-  </div>
+    <div class="text-3xl font-bold mt-1">{{.Data.Tasks}}</div>
+  </a>
 </div>
 
 <div class="card mt-6">
@@ -27,6 +27,7 @@
     <li><a class="link" href="/admin/groups">Создайте группу</a> (например «6А»).</li>
     <li><a class="link" href="/admin/students/bulk">Добавьте учеников списком</a> — логины и пароли сгенерируются сами.</li>
     <li>Распечатайте карточки доступа, разрежьте и раздайте на уроке.</li>
+    <li><a class="link" href="/admin/topics">Заведите темы и задачи</a> — с формулами и живым превью.</li>
   </ol>
 </div>
 {{end}}

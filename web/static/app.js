@@ -73,8 +73,26 @@
     });
   }
 
+  // Живое превью условия: <textarea data-preview="#target">. Рендер в браузере, без запросов к серверу.
+  function setupPreview(root) {
+    root.querySelectorAll("textarea[data-preview]").forEach(function (src) {
+      var target = document.querySelector(src.getAttribute("data-preview"));
+      if (!target) return;
+      var timer;
+      var update = function () {
+        target.textContent = src.value;
+        renderMath(target);
+      };
+      src.addEventListener("input", function () {
+        clearTimeout(timer);
+        timer = setTimeout(update, 150);
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     renderMath(document.body);
+    setupPreview(document);
     setupCopy(document);
     setupSelection(document);
     setupBusyForms(document);

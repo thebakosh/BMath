@@ -47,9 +47,21 @@ func (h *Handlers) AdminDashboard(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, r, err)
 		return
 	}
+	topics, err := h.content.CountTopics(r.Context())
+	if err != nil {
+		h.serverError(w, r, err)
+		return
+	}
+	tasks, err := h.content.CountTasks(r.Context())
+	if err != nil {
+		h.serverError(w, r, err)
+		return
+	}
 	h.page(w, r, http.StatusOK, "admin/dashboard", "Дашборд", map[string]any{
 		"Students": students,
 		"Groups":   groups,
+		"Topics":   topics,
+		"Tasks":    tasks,
 	})
 }
 

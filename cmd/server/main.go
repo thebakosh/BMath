@@ -57,7 +57,8 @@ func run() error {
 	sessions := repo.NewSessions(database)
 
 	auth := service.NewAuth(users, sessions, cfg.SessionSecret)
-	if err := seed.Run(ctx, cfg, auth); err != nil {
+	content := service.NewContent(repo.NewTopics(database), repo.NewTasks(database))
+	if err := seed.Run(ctx, cfg, auth, content); err != nil {
 		return err
 	}
 
@@ -82,6 +83,7 @@ func run() error {
 		Auth:     auth,
 		Students: service.NewStudents(users, groups),
 		Groups:   service.NewGroups(groups, users),
+		Content:  content,
 		Users:    users,
 	})
 

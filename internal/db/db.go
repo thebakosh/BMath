@@ -17,6 +17,8 @@ const (
 	CollUsers    = "users"
 	CollGroups   = "groups"
 	CollSessions = "sessions"
+	CollTopics   = "topics"
+	CollTasks    = "tasks"
 )
 
 // Connect подключается к MongoDB и ждёт, пока база ответит на ping.
@@ -72,6 +74,12 @@ func EnsureIndexes(ctx context.Context, db *mongo.Database) error {
 			// TTL: Mongo сама удаляет истёкшие сессии
 			{Keys: bson.D{{Key: "expiresAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)},
 			{Keys: bson.D{{Key: "userId", Value: 1}}},
+		},
+		CollTopics: {
+			{Keys: bson.D{{Key: "grade", Value: 1}, {Key: "order", Value: 1}}},
+		},
+		CollTasks: {
+			{Keys: bson.D{{Key: "topicId", Value: 1}, {Key: "order", Value: 1}}},
 		},
 	}
 	for coll, models := range indexes {

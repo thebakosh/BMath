@@ -1,0 +1,60 @@
+{{define "content"}}
+{{$topic := .Data.Topic}}{{$t := .Data.Task}}
+<a href="/admin/topics/{{$topic.ID.Hex}}" class="text-sm link">← {{$topic.Title}}</a>
+<h1 class="h1 mt-2">{{.Title}}</h1>
+
+<form method="post" class="mt-6 grid gap-6 lg:grid-cols-2 items-start"
+      action="/admin/topics/{{$topic.ID.Hex}}/tasks/{{if $t.ID.IsZero}}new{{else}}{{$t.ID.Hex}}{{end}}">
+  <div class="card space-y-4">
+    {{template "error_box" .Data.Error}}
+
+    <div>
+      <label class="label" for="statement">Условие</label>
+      <textarea class="input font-mono text-sm" id="statement" name="statement" rows="8" required maxlength="5000"
+                data-preview="#statement-preview" autofocus
+                placeholder="Вычислите: $\frac{1}{2} + \frac{1}{4}$">{{$t.Statement}}</textarea>
+      <p class="hint">
+        Формулы — между знаками доллара: <code>$x^2$</code>, <code>$\frac{3}{4}$</code>, <code>$\sqrt{2}$</code>,
+        <code>$2{,}5$</code> (запятая в дроби), <code>$a \cdot b$</code>. Формула отдельной строкой — <code>$$...$$</code>.
+      </p>
+    </div>
+
+    <fieldset>
+      <legend class="label">Тип ответа</legend>
+      <div class="flex gap-4 text-sm">
+        <label class="flex items-center gap-2"><input type="radio" name="answerType" value="number" class="accent-indigo-600" {{if ne $t.AnswerType "text"}}checked{{end}}> Число</label>
+        <label class="flex items-center gap-2"><input type="radio" name="answerType" value="text" class="accent-indigo-600" {{if eq $t.AnswerType "text"}}checked{{end}}> Текст</label>
+      </div>
+      <p class="hint">Число: принимаются <code>0,75</code>, <code>0.75</code>, <code>3/4</code>, <code>6/8</code> — всё это один ответ. Текст: без учёта регистра, пробелов и ё/е.</p>
+    </fieldset>
+
+    <div>
+      <label class="label" for="answers">Правильные ответы</label>
+      <textarea class="input font-mono text-sm" id="answers" name="answers" rows="3" required placeholder="3/4">{{.Data.Answers}}</textarea>
+      <p class="hint">Каждый вариант — с новой строки или через «;». Для чисел обычно хватает одного.</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 items-end">
+      <div>
+        <label class="label" for="order">Порядок в теме</label>
+        <input class="input" id="order" name="order" type="number" min="1" max="9999" value="{{if $t.Order}}{{$t.Order}}{{end}}" placeholder="в конец">
+      </div>
+      <label class="flex items-center gap-2 text-sm pb-2.5">
+        <input type="checkbox" name="published" class="size-4 accent-indigo-600" {{if $t.Published}}checked{{end}}>
+        Опубликована
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-3 pt-2">
+      <button class="btn-primary">Сохранить</button>
+      {{if $t.ID.IsZero}}<button class="btn-light" name="then" value="new">Сохранить и добавить ещё</button>{{end}}
+      <a href="/admin/topics/{{$topic.ID.Hex}}" class="btn-light">Отмена</a>
+    </div>
+  </div>
+
+  <div class="card lg:sticky lg:top-20">
+    <div class="text-sm text-slate-500 mb-3">Так задачу увидит ученик:</div>
+    <div id="statement-preview" class="statement text-lg min-h-16">{{$t.Statement}}</div>
+  </div>
+</form>
+{{end}}

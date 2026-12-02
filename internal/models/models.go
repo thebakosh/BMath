@@ -49,6 +49,29 @@ type Group struct {
 	CreatedAt time.Time     `bson:"createdAt"`
 }
 
+type Topic struct {
+	ID          bson.ObjectID `bson:"_id,omitempty"`
+	Title       string        `bson:"title"`
+	Description string        `bson:"description"`
+	Grade       int           `bson:"grade"` // 5..11, для группировки в списке
+	Order       int           `bson:"order"`
+	Published   bool          `bson:"published"`
+	CreatedAt   time.Time     `bson:"createdAt"`
+	UpdatedAt   time.Time     `bson:"updatedAt"`
+}
+
+type Task struct {
+	ID         bson.ObjectID `bson:"_id,omitempty"`
+	TopicID    bson.ObjectID `bson:"topicId"`
+	Order      int           `bson:"order"`
+	Statement  string        `bson:"statement"`  // текст с LaTeX в $...$
+	AnswerType string        `bson:"answerType"` // "number" | "text"
+	Answers    []string      `bson:"answers"`    // допустимые ответы
+	Published  bool          `bson:"published"`
+	CreatedAt  time.Time     `bson:"createdAt"`
+	UpdatedAt  time.Time     `bson:"updatedAt"`
+}
+
 // Session — серверная сессия. В _id хранится HMAC от токена из cookie,
 // поэтому утечка базы не даёт готовых токенов для входа.
 type Session struct {

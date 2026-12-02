@@ -15,6 +15,10 @@
   }
 }
 
+/* Условие задачи: переносы строк из текста сохраняются, формулы не вылезают за край. */
+.statement { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.6; }
+.statement .katex-display { margin: 0.5em 0; overflow-x: auto; overflow-y: hidden; }
+
 /* HTMX: индикатор загрузки */
 .htmx-request .htmx-indicator { opacity: 1; }
 .htmx-indicator { opacity: 0; transition: opacity 150ms; }
