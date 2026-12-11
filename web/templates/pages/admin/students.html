@@ -1,0 +1,80 @@
+{{define "content"}}
+{{$q := .Data.Query}}
+<div class="flex flex-wrap items-center gap-3">
+  <h1 class="h1 mr-auto">Ученики</h1>
+  <a href="/admin/students/new{{with .Data.Selected}}?group={{.}}{{end}}" class="btn-light">+ Добавить ученика</a>
+  <a href="/admin/students/bulk{{with .Data.Selected}}?group={{.}}{{end}}" class="btn-primary">+ Добавить списком</a>
+</div>
+
+<div class="flex flex-wrap items-end gap-3 mt-6">
+  <form method="get" action="/admin/students" class="flex flex-wrap items-end gap-3">
+    <div>
+      <label class="label" for="group">Группа</label>
+      <select class="input py-1.5 min-w-40" id="group" name="group" onchange="this.form.submit()">
+        <option value="">Все группы</option>
+        {{template "group_options" (dict "Groups" .Data.Groups "Selected" .Data.Selected)}}
+      </select>
+    </div>
+    <div>
+      <label class="label" for="q">Поиск</label>
+      <input class="input py-1.5 w-56" id="q" name="q" type="search" value="{{.Data.Search}}" placeholder="Фамилия, имя или логин">
+    </div>
+    <input type="hidden" name="sort" value="{{$q.Get "sort"}}">
+    <input type="hidden" name="dir" value="{{$q.Get "dir"}}">
+    <button class="btn-light">Найти</button>
+    {{if .Data.Search}}<a href="/admin/students{{with .Data.Selected}}?group={{.}}{{end}}" class="text-sm link pb-2">сбросить</a>{{end}}
+  </form>
+
+  {{if .Data.Students}}
+  <form id="cards-form" method="get" action="/admin/students/cards" class="ml-auto">
+    <button class="btn-light" data-needs-selection disabled>🖨 Карточки выбранных</button>
+  </form>
+  {{end}}
+</div>
+
+{{if .Data.Students}}
+<div class="card mt-4 p-0 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="text-left text-slate-500 border-b border-slate-200">
+      <tr>
+        <th class="pl-5 py-3 w-8"><input type="checkbox" data-select-all aria-label="Выбрать всех"></th>
+        {{template "sort_th" (dict "Q" $q "Key" "name" "Label" "Ученик" "Dir" "asc")}}
+        {{template "sort_th" (dict "Q" $q "Key" "group" "Label" "Группа" "Dir" "asc")}}
+        {{template "sort_th" (dict "Q" $q "Key" "login" "Label" "Логин" "Dir" "asc")}}
+        {{template "sort_th" (dict "Q" $q "Key" "coins" "Label" "BCoin" "Dir" "desc" "Class" "text-right")}}
+        {{template "sort_th" (dict "Q" $q "Key" "active" "Label" "Активность" "Dir" "desc")}}
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+    {{range .Data.Students}}
+      <tr class="hover:bg-slate-50 {{if .Blocked}}opacity-50{{end}}">
+        <td class="pl-5 py-3"><input type="checkbox" name="ids" value="{{.ID.Hex}}" form="cards-form" data-select-item></td>
+        <td class="px-3 py-3 font-medium">
+          <div class="flex items-center gap-2.5">
+            {{template "avatar" (dict "U" .User "S" "size-8 text-xs")}}
+            <div class="min-w-0">
+              <a href="/admin/students/{{.ID.Hex}}" class="link text-slate-900">{{.FullName}}</a>
+              {{if .MustChangePassword}}<span class="ml-1 text-xs text-slate-400" title="Ещё не менял пароль от учителя">• пароль от учителя</span>{{end}}
+              {{if .Blocked}}<span class="ml-1 text-xs text-red-500">заблокирован</span>{{end}}
+              {{with .Nickname}}<div class="text-xs font-normal text-slate-500 truncate">ник: {{.}}</div>{{end}}
+            </div>
+          </div>
+        </td>
+        <td class="px-3 py-3 whitespace-nowrap">{{or .GroupName "—"}}</td>
+        <td class="px-3 py-3 font-mono">{{.Login}}</td>
+        <td class="px-3 py-3 text-right font-semibold text-amber-700">{{.Coins}}</td>
+        <td class="px-3 py-3 text-slate-500 whitespace-nowrap">{{datetime .LastActiveAt}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+</div>
+<p class="hint mt-2">Показано: {{len .Data.Students}}{{if ne (len .Data.Students) .Data.Total}} из {{.Data.Total}}{{end}}. Нажмите на ученика, чтобы открыть карточку: правка данных, сброс пароля, BCoin, блокировка, история попыток.</p>
+{{else}}
+<div class="card mt-4 text-center text-slate-500 py-10">
+  {{if .Data.Search}}Никого не нашлось по запросу «{{.Data.Search}}».
+  {{else if .Data.Groups}}Учеников пока нет.
+  {{else}}Сначала <a class="link" href="/admin/groups">создайте группу</a>, потом добавьте учеников.{{end}}
+</div>
+{{end}}
+{{end}}

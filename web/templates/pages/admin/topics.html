@@ -1,0 +1,35 @@
+{{define "content"}}
+<div class="flex flex-wrap items-center gap-3">
+  <h1 class="h1 mr-auto">Темы и задачи</h1>
+  <a href="/admin/import" class="btn-light">📥 Импорт CSV/JSON</a>
+  <a href="/admin/topics/new" class="btn-primary">+ Новая тема</a>
+</div>
+
+{{range .Data.ByGrade}}
+<section class="mt-8">
+  <div class="flex items-center gap-3">
+    <h2 class="text-lg font-semibold">{{.Grade}} класс</h2>
+    <a href="/admin/topics/new?grade={{.Grade}}" class="text-sm link">+ тема</a>
+  </div>
+  <div class="card mt-3 p-0 divide-y divide-slate-100">
+    {{range .Topics}}
+    <a href="/admin/topics/{{.ID.Hex}}" class="flex items-center gap-4 px-5 py-4 hover:bg-slate-50">
+      <span class="w-8 text-right text-slate-400 text-sm tabular-nums">{{.Order}}</span>
+      <div class="flex-1 min-w-0">
+        <div class="font-medium">{{.Title}} {{template "published_badge" .Published}}</div>
+        {{with .Description}}<div class="text-sm text-slate-500 truncate">{{.}}</div>{{end}}
+      </div>
+      <div class="text-sm text-slate-600 whitespace-nowrap text-right">
+        {{.Tasks.Total}} {{plural .Tasks.Total "задача" "задачи" "задач"}}
+        {{if ne .Tasks.Total .Tasks.Published}}<div class="text-xs text-slate-400">опубликовано {{.Tasks.Published}}</div>{{end}}
+      </div>
+    </a>
+    {{end}}
+  </div>
+</section>
+{{else}}
+<div class="card mt-6 text-center text-slate-500 py-12">
+  Тем пока нет. <a href="/admin/topics/new" class="link">Создайте первую</a>.
+</div>
+{{end}}
+{{end}}

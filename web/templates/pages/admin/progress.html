@@ -1,0 +1,108 @@
+{{define "content"}}
+{{$q := .Data.Query}}{{$m := .Data.Matrix}}
+<h1 class="h1">Прогресс учеников</h1>
+
+<form method="get" action="/admin/progress" class="flex flex-wrap items-end gap-3 mt-5">
+  <div>
+    <label class="label" for="group">Группа</label>
+    <select class="input py-1.5 min-w-40" id="group" name="group" onchange="this.form.submit()">
+      <option value="">Все группы</option>
+      {{template "group_options" (dict "Groups" .Data.Groups "Selected" .Data.Group)}}
+    </select>
+  </div>
+  <div>
+    <label class="label" for="topic">Тема</label>
+    <select class="input py-1.5 min-w-56" id="topic" name="topic" onchange="this.form.submit()">
+      <option value="">Все темы — матрица</option>
+      {{$sel := .Data.Topic}}
+      {{range .Data.TopicOptions}}<option value="{{.ID.Hex}}" {{if eq .ID.Hex $sel}}selected{{end}}>{{.Grade}} кл. · {{.Title}}</option>{{end}}
+    </select>
+  </div>
+  <noscript><button class="btn-light">Показать</button></noscript>
+</form>
+
+{{if not .Data.Rows}}
+  <div class="card mt-4 text-center text-slate-500 py-10">Учеников {{if .Data.Group}}в этой группе {{end}}пока нет.</div>
+{{else if not $m.Topics}}
+  <div class="card mt-4 text-center text-slate-500 py-10">Нет опубликованных тем с задачами{{if .Data.TopicMode}} (тема не найдена или снята с публикации){{end}}.</div>
+{{else if .Data.TopicMode}}
+  {{$t := index $m.Topics 0}}
+  <p class="text-slate-500 mt-4">Тема «{{$t.Title}}» — опубликовано задач: {{$t.Total}}. <a class="link" href="/admin/topics/{{$t.ID.Hex}}">Открыть тему</a></p>
+  <div class="card mt-3 p-0 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-500 border-b border-slate-200">
+        <tr>
+          {{template "sort_th" (dict "Q" $q "Key" "name" "Label" "Ученик" "Dir" "asc" "Class" "pl-5")}}
+          {{template "sort_th" (dict "Q" $q "Key" "group" "Label" "Группа" "Dir" "asc")}}
+          {{template "sort_th" (dict "Q" $q "Key" "solved" "Label" "Решено" "Dir" "desc" "Class" "text-right")}}
+          {{template "sort_th" (dict "Q" $q "Key" "percent" "Label" "%" "Dir" "desc" "Class" "w-48")}}
+          {{template "sort_th" (dict "Q" $q "Key" "attempts" "Label" "Попыток" "Dir" "desc" "Class" "text-right")}}
+          {{template "sort_th" (dict "Q" $q "Key" "active" "Label" "Последняя активность" "Dir" "desc")}}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {{range .Data.Rows}}{{$c := index .Cells 0}}
+        <tr class="hover:bg-slate-50 {{if .Student.Blocked}}opacity-50{{end}}">
+          <td class="pl-5 px-3 py-2.5 font-medium"><a class="link text-slate-900" href="/admin/students/{{.Student.ID.Hex}}">{{.Student.FullName}}</a></td>
+          <td class="px-3 py-2.5 whitespace-nowrap">{{or .GroupName "—"}}</td>
+          <td class="px-3 py-2.5 text-right tabular-nums">{{$c.Solved}} / {{$c.Total}}</td>
+          <td class="px-3 py-2.5">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="width: {{$c.Percent}}%; background: hsl({{heatHue $c.Percent}} 65% 45%)"></div></div>
+              <span class="w-10 text-right tabular-nums">{{$c.Percent}}%</span>
+            </div>
+          </td>
+          <td class="px-3 py-2.5 text-right tabular-nums">{{$c.Attempts}}</td>
+          <td class="px-3 py-2.5 text-slate-500 whitespace-nowrap">{{datetime $c.LastAt}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+{{else}}
+  <p class="hint mt-4">В ячейке — процент решённых задач темы. Цвет: от красного (0%) к зелёному (100%), серый — тему не открывал. Нажмите на тему, чтобы увидеть подробную таблицу, на ученика — чтобы открыть его карточку.</p>
+  <div class="card mt-3 p-0 overflow-x-auto">
+    <table class="text-sm border-separate border-spacing-0">
+      <thead>
+        <tr class="text-slate-500">
+          <th class="sticky left-0 z-[1] bg-white text-left px-4 py-2 font-medium border-b border-slate-200 align-bottom min-w-44">
+            <a href="{{sortLink $q "name" "asc"}}" class="hover:text-slate-900">Ученик <span class="text-indigo-600">{{sortArrow $q "name"}}</span></a>
+            <span class="text-slate-300">·</span>
+            <a href="{{sortLink $q "group" "asc"}}" class="hover:text-slate-900">группа <span class="text-indigo-600">{{sortArrow $q "group"}}</span></a>
+          </th>
+          <th class="px-2 py-2 font-medium border-b border-slate-200 align-bottom">
+            <a href="{{sortLink $q "percent" "desc"}}" class="hover:text-slate-900 whitespace-nowrap">Всего <span class="text-indigo-600">{{sortArrow $q "percent"}}</span></a>
+          </th>
+          {{range $m.Topics}}
+          <th class="px-1 py-2 font-medium border-b border-slate-200 align-bottom">
+            <a href="?topic={{.ID.Hex}}{{with $.Data.Group}}&group={{.}}{{end}}" class="block w-20 text-xs leading-tight hover:text-indigo-700" title="{{.Title}} ({{.Total}} задач)">
+              <span class="text-slate-400">{{.Grade}} кл.</span><br>{{truncate 28 .Title}}
+            </a>
+          </th>
+          {{end}}
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Data.Rows}}
+        <tr class="{{if .Student.Blocked}}opacity-50{{end}}">
+          <td class="sticky left-0 bg-white px-4 py-1.5 border-b border-slate-100 whitespace-nowrap">
+            <a class="link text-slate-900 font-medium" href="/admin/students/{{.Student.ID.Hex}}">{{.Student.FullName}}</a>
+            <span class="text-xs text-slate-400">{{.GroupName}}</span>
+          </td>
+          <td class="px-2 py-1.5 border-b border-slate-100 text-center font-semibold tabular-nums">{{.Summary.Percent}}%</td>
+          {{range .Cells}}
+          <td class="px-1 py-1 border-b border-slate-100">
+            {{if .Started}}
+            <div class="rounded-md text-center py-1.5 tabular-nums text-slate-900" style="background: hsl({{heatHue .Percent}} 70% 85%)" title="{{.Title}}: {{.Solved}} из {{.Total}}, попыток {{.Attempts}}">{{.Percent}}%</div>
+            {{else}}
+            <div class="rounded-md text-center py-1.5 bg-slate-100 text-slate-400" title="{{.Title}}: не начата">—</div>
+            {{end}}
+          </td>
+          {{end}}
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+{{end}}
+{{end}}

@@ -1,0 +1,55 @@
+{{define "content"}}
+{{$v := .Data.View}}{{$cur := $v.Current}}{{$tid := $v.Topic.ID.Hex}}
+<a href="/topics" class="text-sm link">← Все темы</a>
+
+{{if $v.Preview}}
+<div class="mt-3 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-900 px-4 py-2 text-sm flex flex-wrap gap-2 items-center">
+  👀 Режим учителя: так тему видит ученик. Ответы проверяются, но не сохраняются; черновики видны только вам.
+  <a href="/admin/topics/{{$tid}}" class="link ml-auto">К редактированию темы</a>
+</div>
+{{end}}
+
+<h1 class="h1 mt-3">{{$v.Topic.Title}}</h1>
+{{template "topic_progress" (dict "View" $v)}}
+
+<nav class="flex flex-wrap gap-2 mt-5" aria-label="Задачи темы">
+  {{range $v.Items}}{{template "task_circle" (dict "Item" . "Current" $cur.N "TopicID" $tid)}}{{end}}
+</nav>
+<div class="flex flex-wrap gap-4 mt-2 text-xs text-slate-500">
+  <span class="flex items-center gap-1"><span class="size-3 rounded-full bg-slate-100 border border-slate-300"></span> не открыта</span>
+  <span class="flex items-center gap-1"><span class="size-3 rounded-full bg-amber-100 border border-amber-300"></span> отложена</span>
+  <span class="flex items-center gap-1"><span class="size-3 rounded-full bg-emerald-500"></span> решена</span>
+</div>
+
+<article class="card mt-6">
+  <div class="flex items-center gap-2 text-sm text-slate-500">
+    Задача {{$cur.N}} из {{$v.Total}}
+    {{if eq $cur.Status "solved"}}<span class="rounded bg-emerald-100 text-emerald-800 px-2 py-0.5 text-xs font-medium">решена ✅</span>{{end}}
+    {{template "published_badge" $cur.Task.Published}}
+  </div>
+  <div class="statement text-lg mt-3">{{$cur.Task.Statement}}</div>
+
+  {{if eq $cur.Status "solved"}}
+  <p class="text-sm text-emerald-700 mt-3">Задача уже решена. Можно решить ещё раз для тренировки, но BCoin повторно не начисляется.</p>
+  {{end}}
+
+  <form method="post" action="/tasks/{{$cur.Task.ID.Hex}}/answer"
+        hx-post="/tasks/{{$cur.Task.ID.Hex}}/answer" hx-target="#answer-result" hx-swap="innerHTML"
+        hx-disabled-elt="find button"
+        class="mt-5 flex flex-col sm:flex-row gap-3">
+    <label for="answer" class="sr-only">Ответ</label>
+    <input class="input sm:max-w-xs text-lg" id="answer" name="answer" maxlength="100" required
+           autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus
+           placeholder="{{if eq $cur.Task.AnswerType "number"}}Например: 0,75 или 3/4{{else}}Ответ{{end}}">
+    <button class="btn-primary text-base px-6">Проверить</button>
+  </form>
+  <p class="hint">{{if eq $cur.Task.AnswerType "number"}}Число: целое (12), десятичное (0,75), дробь (3/4) или смешанное (1 1/2). Без единиц измерения.{{else}}Ответ словом; регистр не важен.{{end}}</p>
+
+  <div id="answer-result" class="mt-4" aria-live="polite"></div>
+</article>
+
+<div class="flex justify-between mt-6">
+  {{if $v.Prev}}<a href="/topics/{{$tid}}/tasks/{{$v.Prev}}" class="btn-light">← Предыдущая</a>{{else}}<span></span>{{end}}
+  {{if $v.Next}}<a href="/topics/{{$tid}}/tasks/{{$v.Next}}" class="btn-light">Следующая →</a>{{else}}<a href="/topics" class="btn-light">К списку тем</a>{{end}}
+</div>
+{{end}}

@@ -1,0 +1,39 @@
+{{define "flash"}}{{with .}}
+<div class="{{if eq .Kind "ok"}}alert-ok{{else}}alert-err{{end}} mb-5 print:hidden" role="status">{{.Text}}</div>
+{{end}}{{end}}
+
+{{define "error_box"}}{{with .}}
+<div class="alert-err mb-4" role="alert">{{.}}</div>
+{{end}}{{end}}
+
+{{/* HTMX-фрагмент: подсказка логина на форме «Новый ученик» */}}
+{{define "login_hint"}}{{if .}}Если оставить пустым, логин будет: <b class="font-mono text-slate-700">{{.}}</b>{{else}}Если оставить пустым, логин сгенерируется из имени и фамилии{{end}}{{end}}
+
+{{define "group_options"}}
+  {{$sel := .Selected}}
+  {{range .Groups}}<option value="{{.ID.Hex}}" {{if eq .ID.Hex $sel}}selected{{end}}>{{.Name}}</option>{{end}}
+{{end}}
+
+{{/* Аватар: картинка или кружок с инициалами. dict: U — ученик (models.User), S — классы размера,
+     например "size-9 text-sm". */}}
+{{define "avatar"}}{{$u := .U}}
+{{- if $u.AvatarVersion -}}
+<img src="{{$u.AvatarURL}}" alt="" width="256" height="256" loading="lazy" decoding="async"
+     class="{{.S}} shrink-0 rounded-full object-cover bg-slate-100 ring-1 ring-black/5">
+{{- else -}}
+<span aria-hidden="true" class="{{.S}} shrink-0 rounded-full inline-flex items-center justify-center font-semibold select-none {{avatarColor $u.ID}}">{{$u.Initials}}</span>
+{{- end -}}
+{{end}}
+
+{{/* Никнейм всегда показывается только вместе с «Имя Фамилия» — чтобы было понятно, кто это.
+     Без никнейма — просто имя и фамилия. Аргумент — models.User. */}}
+{{define "person"}}
+{{- if .Nickname -}}
+<span class="min-w-0 flex flex-col leading-tight">
+  <span class="truncate font-semibold">{{.Nickname}}</span>
+  <span class="truncate text-xs font-normal text-slate-500">{{.Name}}</span>
+</span>
+{{- else -}}
+<span class="min-w-0 truncate">{{.Name}}</span>
+{{- end -}}
+{{end}}

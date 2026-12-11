@@ -1,0 +1,65 @@
+{{/* Полоска прогресса. Данные: service.TopicProgress или service.Summary (Solved, Total, Percent). */}}
+{{define "progress_bar"}}
+<div class="flex items-center gap-3">
+  <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-valuenow="{{.Percent}}" aria-valuemin="0" aria-valuemax="100">
+    <div class="h-full {{if and .Total (ge .Solved .Total)}}bg-emerald-500{{else}}bg-indigo-500{{end}}" style="width: {{.Percent}}%"></div>
+  </div>
+  <span class="text-sm text-slate-600 tabular-nums whitespace-nowrap">{{.Solved}}/{{.Total}} · {{.Percent}}%</span>
+</div>
+{{end}}
+
+{{/* Статус темы у ученика. Данные: service.TopicProgress. */}}
+{{define "topic_state"}}
+{{if eq .State "done"}}<span class="inline-block rounded-full bg-emerald-100 text-emerald-800 text-xs font-medium px-2 py-0.5">завершена ✅</span>
+{{else if eq .State "progress"}}<span class="inline-block rounded-full bg-amber-100 text-amber-800 text-xs font-medium px-2 py-0.5">в процессе</span>
+{{else}}<span class="inline-block rounded-full bg-slate-100 text-slate-600 text-xs font-medium px-2 py-0.5">не начата</span>{{end}}
+{{end}}
+
+{{/* Место в рейтинге: число или прочерк. */}}
+{{define "place"}}{{if .}}{{.}}-е{{else}}—{{end}}{{end}}
+
+{{/* Лидерборд ученика с вкладками (HTMX-фрагмент). Данные: service.Leaderboard. */}}
+{{define "leaderboard"}}
+<div id="leaderboard" class="card p-0 overflow-hidden">
+  <div class="flex border-b border-slate-200 text-sm font-medium" role="tablist">
+    {{range $s := (list "group" "all")}}
+    <a href="/leaderboard?scope={{$s}}" hx-get="/leaderboard?scope={{$s}}" hx-target="#leaderboard" hx-swap="outerHTML"
+       role="tab" aria-selected="{{eq $.Scope $s}}"
+       class="flex-1 text-center px-4 py-3 {{if eq $.Scope $s}}text-indigo-700 border-b-2 border-indigo-600 bg-indigo-50/50{{else}}text-slate-500 hover:text-slate-800 hover:bg-slate-50{{end}}">
+      {{if eq $s "group"}}Моя группа{{else}}Общий{{end}}
+    </a>
+    {{end}}
+  </div>
+  {{if .NoGroup}}
+    <p class="px-5 py-8 text-center text-slate-500 text-sm">Ты пока не в группе — смотри общий рейтинг.</p>
+  {{else if not .Rows}}
+    <p class="px-5 py-8 text-center text-slate-500 text-sm">Пока никого нет.</p>
+  {{else}}
+  <ol class="divide-y divide-slate-100">
+    {{range .Rows}}{{template "leader_row" .}}{{end}}
+    {{with .Me}}
+      <li class="px-5 py-1 text-center text-slate-400 text-xs" aria-hidden="true">⋯</li>
+      {{template "leader_row" .}}
+    {{end}}
+  </ol>
+  <p class="px-5 py-2 text-xs text-slate-400 border-t border-slate-100">Участников: {{.Count}}. При равенстве BCoin выше тот, кто набрал их раньше.</p>
+  {{end}}
+</div>
+{{end}}
+
+{{define "leader_row"}}
+<li class="flex items-center gap-3 px-5 py-2.5 {{if .Me}}bg-amber-50 font-semibold{{end}}">
+  {{$medal := and (le .Place 3) (gt .User.Coins 0)}}<span class="w-7 text-right tabular-nums {{if $medal}}text-lg{{else}}text-slate-400 text-sm{{end}}">{{if not $medal}}{{.Place}}{{else if eq .Place 1}}🥇{{else if eq .Place 2}}🥈{{else}}🥉{{end}}</span>
+  {{template "avatar" (dict "U" .User "S" "size-9 text-sm")}}
+  <span class="flex-1 min-w-0 flex items-center gap-1.5">{{template "person" .User}}{{if .Me}} <span class="shrink-0 text-xs text-amber-700">(ты)</span>{{end}}{{with (streak .User).Days}}<span class="shrink-0 text-xs font-semibold text-orange-600" title="Серия: {{.}} {{plural . "день" "дня" "дней"}} подряд">🔥{{.}}</span>{{end}}</span>
+  {{with .GroupName}}<span class="text-xs text-slate-400 hidden sm:inline">{{.}}</span>{{end}}
+  <span class="tabular-nums text-amber-700 font-semibold whitespace-nowrap">{{.User.Coins}} 🪙</span>
+</li>
+{{end}}
+
+{{/* Заголовок сортируемого столбца. dict: Q (url.Values), Key, Label, Dir (направление при первом клике), Class. */}}
+{{define "sort_th"}}
+<th class="px-3 py-3 font-medium {{.Class}}">
+  <a href="{{sortLink .Q .Key .Dir}}" class="hover:text-slate-900 whitespace-nowrap">{{.Label}} <span class="text-indigo-600">{{sortArrow .Q .Key}}</span></a>
+</th>
+{{end}}

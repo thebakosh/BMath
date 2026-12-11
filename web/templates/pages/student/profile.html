@@ -1,0 +1,60 @@
+{{define "content"}}
+<h1 class="h1">Профиль</h1>
+
+<div class="grid gap-6 lg:grid-cols-2 mt-6 items-start max-w-4xl">
+  <section id="avatar" class="card space-y-4">
+    <h2 class="font-semibold">Аватар</h2>
+    <div class="flex items-center gap-5">
+      {{template "avatar" (dict "U" .User "S" "size-24 text-3xl")}}
+      <div class="space-y-2 min-w-0">
+        <form method="post" action="/profile/avatar" enctype="multipart/form-data" data-avatar-form class="flex flex-wrap items-center gap-2">
+          <label class="btn-primary btn-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-500">
+            📷 {{if .User.AvatarVersion}}Сменить фото{{else}}Выбрать фото{{end}}
+            <input type="file" name="avatar" accept="image/*" required class="sr-only" data-avatar-input>
+          </label>
+          <button class="btn-light btn-sm" data-avatar-submit>Загрузить</button>
+        </form>
+        <p class="text-sm text-red-600" role="alert" data-avatar-error hidden></p>
+        {{if .User.AvatarVersion}}
+        <form method="post" action="/profile/avatar/delete" onsubmit="return confirm('Удалить аватар?')">
+          <button class="text-sm text-slate-500 hover:text-red-600 cursor-pointer">Удалить аватар</button>
+        </form>
+        {{end}}
+      </div>
+    </div>
+    <p class="hint">Фото или картинка до 8 МБ — обрежем до квадрата по центру. Аватар видят только ученики и учитель внутри BMath.</p>
+  </section>
+
+  <section id="nickname" class="card space-y-4">
+    <h2 class="font-semibold">Никнейм</h2>
+    <form method="post" action="/profile/nickname" class="space-y-3">
+      <div>
+        <label class="label" for="nickname-input">Никнейм</label>
+        <input class="input" id="nickname-input" name="nickname" value="{{.User.Nickname}}" maxlength="20"
+               placeholder="например, Matrix_7" autocomplete="off" spellcheck="false">
+        <p class="hint">2–20 символов: буквы, цифры, пробел и знаки _ - . Чтобы убрать никнейм, оставь поле пустым.</p>
+      </div>
+      <button class="btn-primary">Сохранить</button>
+    </form>
+    <div class="rounded-xl bg-slate-50 border border-slate-100 p-3">
+      <div class="text-xs text-slate-500 mb-2">Так тебя видят в рейтинге — рядом с никнеймом всегда имя и фамилия:</div>
+      <div class="flex items-center gap-3">
+        {{template "avatar" (dict "U" .User "S" "size-9 text-sm")}}
+        {{template "person" .User}}
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="font-semibold mb-1">Данные</h2>
+    <dl class="divide-y divide-slate-100">
+      <div class="py-3 flex justify-between gap-4"><dt class="text-slate-500">Имя</dt><dd class="font-medium">{{.User.FirstName}}</dd></div>
+      <div class="py-3 flex justify-between gap-4"><dt class="text-slate-500">Фамилия</dt><dd class="font-medium">{{or .User.LastName "—"}}</dd></div>
+      <div class="py-3 flex justify-between gap-4"><dt class="text-slate-500">Группа</dt><dd class="font-medium">{{or .Data.GroupName "—"}}</dd></div>
+      <div class="py-3 flex justify-between gap-4"><dt class="text-slate-500">Логин</dt><dd class="font-mono">{{.User.Login}}</dd></div>
+    </dl>
+    <p class="hint mt-3">Чтобы изменить имя или группу, обратись к учителю.</p>
+    <a href="/profile/password" class="btn-light mt-5">Сменить пароль</a>
+  </section>
+</div>
+{{end}}

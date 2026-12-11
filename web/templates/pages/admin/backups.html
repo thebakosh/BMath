@@ -1,0 +1,71 @@
+{{define "content"}}
+<div class="flex flex-wrap items-center gap-3">
+  <h1 class="h1 mr-auto">Бэкапы</h1>
+  <a href="/admin/export" class="btn-light" title="Текущее состояние базы одним JSON-файлом">⬇ Скачать текущий</a>
+  <form method="post" action="/admin/backups" data-busy-on-submit>
+    <button class="btn-primary">💾 Сделать бэкап сейчас</button>
+  </form>
+</div>
+<p class="text-slate-500 mt-1">Раз в сутки сервер сам сохраняет копию всей базы: ученики, группы, темы, задачи, прогресс, BCoin, аватары.</p>
+
+<div class="grid gap-6 lg:grid-cols-[1fr_22rem] mt-6 items-start">
+  <div class="card p-0 overflow-x-auto">
+    {{if .Data.Backups}}
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-500 border-b border-slate-200">
+        <tr>
+          <th class="px-5 py-3 font-medium">Когда</th>
+          <th class="px-3 py-3 font-medium">Как</th>
+          <th class="px-3 py-3 font-medium text-right">Размер</th>
+          <th class="px-3 py-3 font-medium">Почта</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {{range .Data.Backups}}
+        <tr>
+          <td class="px-5 py-3 whitespace-nowrap">{{datetimeFull .CreatedAt}}</td>
+          <td class="px-3 py-3 text-slate-500">{{if eq .Kind "auto"}}авто{{else}}по кнопке{{end}}</td>
+          <td class="px-3 py-3 text-right tabular-nums">{{.HumanSize}}</td>
+          <td class="px-3 py-3">
+            {{if .Emailed}}<span class="text-emerald-700">✓ отправлен</span>
+            {{else if .EmailError}}<span class="text-red-600" title="{{.EmailError}}">✗ ошибка</span>
+            {{else}}<span class="text-slate-400">—</span>{{end}}
+          </td>
+          <td class="px-5 py-3 text-right">
+            {{if .InDB}}<a href="/admin/backups/{{.ID.Hex}}" class="link whitespace-nowrap">Скачать</a>
+            {{else}}<span class="text-xs text-slate-400" title="Больше 15 МБ — хранится только на почте">только на почте</span>{{end}}
+          </td>
+        </tr>
+        {{with .EmailError}}<tr><td colspan="5" class="px-5 pb-3 pt-0 text-xs text-red-600">Письмо не ушло: {{.}}</td></tr>{{end}}
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="px-5 py-10 text-center text-slate-500">Бэкапов ещё нет. Первый появится в течение нескольких минут после запуска сервера — или нажмите «Сделать бэкап сейчас».</p>
+    {{end}}
+  </div>
+
+  <aside class="space-y-4">
+    <section class="card space-y-2 text-sm">
+      <h2 class="font-semibold text-base">Почта</h2>
+      {{if .Data.MailTo}}
+        <p>Каждый бэкап уходит письмом на <b>{{.Data.MailTo}}</b>. Это главная копия: она переживёт даже потерю базы.</p>
+      {{else}}
+        <p class="text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Почта не настроена — бэкапы хранятся только в той же базе.
+          Они спасут от случайного удаления, но не от потери самой базы.</p>
+        <p class="hint">Задайте на Render переменные <code>SMTP_HOST</code>, <code>SMTP_USER</code>, <code>SMTP_PASSWORD</code> и <code>BACKUP_EMAIL</code> — инструкция в docs/DEPLOY.md. Пока — скачивайте файл раз в неделю.</p>
+      {{end}}
+    </section>
+    <section class="card space-y-2 text-sm">
+      <h2 class="font-semibold text-base">Как это работает</h2>
+      <ul class="list-disc pl-5 space-y-1 text-slate-600">
+        <li>Хранятся последние {{.Data.Keep}}, старые удаляются сами.</li>
+        <li>Бесплатный Render засыпает без посетителей — тогда бэкап делается, как только сайт снова открыли. Данные в это время всё равно не меняются.</li>
+        <li>Восстановление: <code>go run ./cmd/restore -file bmath-backup-….json.gz</code> (подробно — docs/DEPLOY.md).</li>
+        <li>В файле есть хеши паролей — не выкладывайте его в открытый доступ.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{{end}}

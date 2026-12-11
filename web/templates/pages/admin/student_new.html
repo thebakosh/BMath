@@ -1,0 +1,56 @@
+{{define "content"}}
+<div class="max-w-xl">
+  <a href="/admin/students" class="text-sm link">← Ученики</a>
+  <h1 class="h1 mt-2">Новый ученик</h1>
+
+  {{if not .Data.Groups}}
+  <div class="card mt-6 text-slate-600">
+    Сначала <a class="link" href="/admin/groups">создайте группу</a> — ученик должен в ней состоять.
+  </div>
+  {{else}}
+  <form method="post" action="/admin/students/new" class="card mt-6 space-y-4">
+    {{template "error_box" .Data.Error}}
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="label" for="lastName">Фамилия</label>
+        <input class="input" id="lastName" name="lastName" value="{{.Data.LastName}}" required maxlength="50" autofocus>
+      </div>
+      <div>
+        <label class="label" for="firstName">Имя</label>
+        <input class="input" id="firstName" name="firstName" value="{{.Data.FirstName}}" required maxlength="50">
+      </div>
+    </div>
+
+    <div>
+      <label class="label" for="group">Группа</label>
+      <select class="input" id="group" name="group" required>
+        <option value="">— выберите —</option>
+        {{template "group_options" (dict "Groups" .Data.Groups "Selected" .Data.GroupID)}}
+      </select>
+    </div>
+
+    <div>
+      <label class="label" for="login">Логин <span class="font-normal text-slate-400">(необязательно)</span></label>
+      <input class="input font-mono" id="login" name="login" value="{{.Data.Login}}" maxlength="32"
+             autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="aruzhan.k">
+      <p class="hint" id="login-hint"
+         hx-get="/admin/students/suggest-login"
+         hx-trigger="load, input from:#firstName delay:300ms, input from:#lastName delay:300ms"
+         hx-include="#firstName, #lastName">{{template "login_hint" ""}}</p>
+    </div>
+
+    <div>
+      <label class="label" for="password">Пароль <span class="font-normal text-slate-400">(необязательно)</span></label>
+      <input class="input font-mono" id="password" name="password" value="{{.Data.Password}}" maxlength="72" autocomplete="off">
+      <p class="hint">Если оставить пустым, сгенерируется пароль из 6 символов (без похожих 0/O, 1/l).</p>
+    </div>
+
+    <div class="flex gap-3 pt-2">
+      <button class="btn-primary">Создать и показать карточку</button>
+      <a href="/admin/students" class="btn-light">Отмена</a>
+    </div>
+  </form>
+  {{end}}
+</div>
+{{end}}

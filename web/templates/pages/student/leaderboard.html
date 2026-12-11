@@ -1,0 +1,7 @@
+{{define "content"}}
+<h1 class="h1">Рейтинг</h1>
+<p class="text-slate-500 mt-1">Топ-10 по BCoin. Если тебя нет в топе — твоё место внизу.</p>
+<div class="mt-5 max-w-xl">
+  {{template "leaderboard" .Data.Board}}
+</div>
+{{end}}

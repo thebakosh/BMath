@@ -1,0 +1,38 @@
+# Render Blueprint: Dashboard → New → Blueprint → выбрать этот репозиторий.
+# Секреты (MONGO_URI, ADMIN_PASSWORD, SITE_URL) Render спросит при создании — в репозиторий они не попадают.
+services:
+  - type: web
+    name: bmath
+    runtime: docker
+    region: frankfurt # тот же регион, что и кластер Atlas
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: MONGO_URI
+        sync: false # строка подключения Atlas: mongodb+srv://…
+      - key: MONGO_DB
+        value: bmath
+      - key: ADMIN_LOGIN
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false # пароль учителя для первого входа (потом смените в интерфейсе)
+      - key: SESSION_SECRET
+        generateValue: true # Render сам создаст случайную строку
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SITE_URL
+        sync: false # https://bmath.onrender.com — адрес для карточек доступа
+      - key: SEED_DEMO
+        value: "false"
+      # Бэкапы на почту (docs/DEPLOY.md, раздел 3). Можно оставить пустыми и настроить позже.
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false # адрес Gmail, с которого отправлять
+      - key: SMTP_PASSWORD
+        sync: false # пароль приложения Google (не основной пароль!)
+      - key: BACKUP_EMAIL
+        sync: false # куда присылать бэкапы

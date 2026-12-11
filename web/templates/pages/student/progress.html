@@ -1,0 +1,50 @@
+{{define "content"}}
+{{$s := .Data.Summary}}
+<h1 class="h1">Мой прогресс</h1>
+
+<div class="grid gap-4 grid-cols-2 md:grid-cols-4 mt-5">
+  <div class="card">
+    <div class="text-sm text-slate-500">Решено задач</div>
+    <div class="text-3xl font-bold mt-1">{{$s.Solved}}<span class="text-base text-slate-400 font-medium"> / {{$s.Total}}</span></div>
+  </div>
+  <div class="card">
+    <div class="text-sm text-slate-500">BCoin</div>
+    <div class="text-3xl font-bold text-amber-600 mt-1">{{.User.Coins}} 🪙</div>
+  </div>
+  <div class="card">
+    <div class="text-sm text-slate-500">Место в группе</div>
+    <div class="text-3xl font-bold mt-1">{{template "place" .Data.GroupPlace}}</div>
+  </div>
+  <div class="card">
+    <div class="text-sm text-slate-500">Общий рейтинг</div>
+    <div class="text-3xl font-bold mt-1">{{template "place" .Data.AllPlace}}</div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="flex justify-between text-sm text-slate-600 mb-2">
+    <span>Всего пройдено</span>
+    <span>тем завершено: {{$s.TopicsDone}} из {{len $s.Topics}}</span>
+  </div>
+  {{template "progress_bar" $s}}
+</div>
+
+{{range .Data.ByGrade}}
+<section class="mt-6">
+  <h2 class="text-lg font-semibold">{{.Grade}} класс</h2>
+  <div class="card mt-3 p-0 divide-y divide-slate-100">
+    {{range .Topics}}
+    <a href="/topics/{{.ID.Hex}}" class="grid grid-cols-1 sm:grid-cols-[1fr_16rem] gap-2 sm:gap-6 items-center px-5 py-3 hover:bg-slate-50">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-medium truncate">{{.Title}}</span>
+        {{template "topic_state" .}}
+      </div>
+      {{template "progress_bar" .}}
+    </a>
+    {{end}}
+  </div>
+</section>
+{{else}}
+<div class="card mt-6 text-center text-slate-500 py-12">Темы пока не опубликованы.</div>
+{{end}}
+{{end}}

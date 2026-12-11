@@ -1,0 +1,56 @@
+{{define "content"}}
+<a href="/admin/topics" class="text-sm link">← Темы</a>
+<h1 class="h1 mt-2">Импорт задач</h1>
+<p class="text-slate-500 mt-1">Загрузите сразу много задач из CSV (Excel, Google Таблицы) или JSON. Темы с тем же названием и классом дополняются, новые — создаются.</p>
+
+<div class="grid gap-6 lg:grid-cols-[1fr_24rem] mt-6 items-start">
+  <form method="post" action="/admin/import" enctype="multipart/form-data" class="card space-y-4" data-busy-on-submit>
+    {{template "error_box" .Data.Error}}
+    {{with .Data.Errors}}
+    <ul class="text-sm text-red-700 list-disc pl-5 space-y-1">
+      {{range .}}<li>{{.Error}}</li>{{end}}
+    </ul>
+    {{end}}
+
+    <div>
+      <label class="label" for="file">Файл (.csv или .json, до 4 МБ)</label>
+      <input class="block w-full text-sm file:btn-light file:mr-3" id="file" name="file" type="file" accept=".csv,.json,.txt,text/csv,application/json">
+    </div>
+    <div>
+      <label class="label" for="text">…или вставьте содержимое</label>
+      <textarea class="input font-mono text-sm" id="text" name="text" rows="10" placeholder="тема;класс;условие;тип;ответы">{{.Data.Text}}</textarea>
+    </div>
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" name="publishNew" class="size-4 accent-indigo-600" {{if .Data.PublishNew}}checked{{end}}>
+      Сразу опубликовать новые темы (иначе — черновики, опубликуете после проверки)
+    </label>
+    <button class="btn-primary">Загрузить</button>
+    <p class="hint">Сначала проверяется весь файл. Если есть ошибки — ничего не загружается. За раз — до {{.Data.Max}} задач.</p>
+  </form>
+
+  <aside class="card text-sm space-y-4">
+    <div>
+      <h2 class="font-semibold">CSV</h2>
+      <p class="text-slate-600 mt-1">Первая строка — заголовок. Разделитель «;» или «,». Несколько ответов — через «|».</p>
+      <pre class="mt-2 bg-slate-50 rounded-lg p-3 overflow-x-auto text-xs">тема;класс;условие;тип;ответы
+Дроби;5;"Вычислите $\frac{1}{2}+\frac{1}{4}$";число;3/4|0,75
+Дроби;5;Сократите $\frac{4}{8}$;число;1/2
+Термины;6;Как называется верхнее число дроби?;текст;числитель</pre>
+      <p class="hint">Необязательные столбцы: <b>тип</b> (число/текст, по умолчанию число), <b>описание</b> (темы), <b>опубликована</b> (да/нет, по умолчанию да).
+        В Excel: «Сохранить как → CSV UTF-8».</p>
+    </div>
+    <div>
+      <h2 class="font-semibold">JSON</h2>
+      <pre class="mt-2 bg-slate-50 rounded-lg p-3 overflow-x-auto text-xs">{"topics": [{
+  "title": "Дроби", "grade": 5,
+  "description": "Сложение дробей",
+  "tasks": [{
+    "statement": "Вычислите $\\frac{1}{2}+\\frac{1}{4}$",
+    "answerType": "number",
+    "answers": ["3/4", "0,75"]
+  }]
+}]}</pre>
+    </div>
+  </aside>
+</div>
+{{end}}

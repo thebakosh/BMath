@@ -1,0 +1,173 @@
+{{define "content"}}
+{{$u := .Data.Student}}{{$f := .Data.Form}}
+<a href="/admin/students" class="text-sm link">← Ученики</a>
+<div class="flex flex-wrap items-center gap-3 mt-2">
+  {{template "avatar" (dict "U" $u "S" "size-14 text-xl")}}
+  <div class="mr-auto min-w-0">
+    <h1 class="h1">{{$u.FullName}}
+      {{if $u.Blocked}}<span class="ml-1 align-middle rounded bg-red-100 text-red-700 text-xs px-2 py-0.5">заблокирован</span>{{end}}
+    </h1>
+    {{with $u.Nickname}}<div class="text-slate-500 text-sm">ник: <b class="text-slate-700">{{.}}</b></div>{{end}}
+  </div>
+  <form method="post" action="/admin/students/{{$u.ID.Hex}}/password"
+        onsubmit="return confirm('Сбросить пароль? Старый перестанет работать, новый покажем карточкой.')">
+    <button class="btn-light">🔑 Сбросить пароль</button>
+  </form>
+</div>
+<p class="text-slate-500 mt-1">
+  {{or .Data.GroupName "без группы"}} · <span class="font-mono">{{$u.Login}}</span> · последний вход: {{datetime $u.LastActiveAt}}
+  {{$s := streak $u}} · серия: <span class="{{if $s.Days}}text-orange-600 font-semibold{{end}}">🔥 {{$s.Days}}</span>{{if $s.Best}} (рекорд {{$s.Best}}){{end}}
+</p>
+
+<div class="grid gap-4 grid-cols-2 md:grid-cols-4 mt-5">
+  <div class="card"><div class="text-sm text-slate-500">BCoin</div><div class="text-3xl font-bold text-amber-600 mt-1">{{$u.Coins}} 🪙</div></div>
+  <div class="card"><div class="text-sm text-slate-500">Решено задач</div><div class="text-3xl font-bold mt-1">{{.Data.Summary.Solved}}<span class="text-base text-slate-400 font-medium"> / {{.Data.Summary.Total}}</span></div></div>
+  <div class="card"><div class="text-sm text-slate-500">Попыток</div><div class="text-3xl font-bold mt-1">{{.Data.Summary.Attempts}}</div></div>
+  <div class="card"><div class="text-sm text-slate-500">Место</div><div class="text-3xl font-bold mt-1">{{template "place" .Data.GroupPlace}}</div><div class="text-xs text-slate-500">в группе; общее — {{template "place" .Data.AllPlace}}</div></div>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-[1fr_22rem] mt-6 items-start">
+  <div class="space-y-6 min-w-0">
+    <section>
+      <h2 class="text-lg font-semibold mb-3">Прогресс по темам</h2>
+      {{if .Data.Topics}}
+      <div class="card p-0 divide-y divide-slate-100">
+        {{range .Data.Topics}}
+        <div class="grid grid-cols-1 sm:grid-cols-[1fr_14rem] gap-2 sm:gap-4 items-center px-5 py-3">
+          <div class="min-w-0">
+            <div class="font-medium truncate">{{.Title}} <span class="text-xs text-slate-400">{{.Grade}} кл.</span></div>
+            <div class="text-xs text-slate-500">попыток: {{.Attempts}}{{if .LastAt}} · {{datetime .LastAt}}{{end}}</div>
+          </div>
+          {{template "progress_bar" .}}
+        </div>
+        {{end}}
+      </div>
+      {{else}}<div class="card text-slate-500 text-sm">Опубликованных тем пока нет.</div>{{end}}
+    </section>
+
+    <section>
+      <h2 class="text-lg font-semibold mb-1">История попыток</h2>
+      <p class="hint mb-3">Последние 100 ответов — видно, какие ошибки ученик делает чаще всего.</p>
+      {{if .Data.Attempts}}
+      <div class="card p-0 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-left text-slate-500 border-b border-slate-200">
+            <tr><th class="px-4 py-2 font-medium">Когда</th><th class="px-3 py-2 font-medium">Задача</th><th class="px-3 py-2 font-medium">Ответ</th><th class="px-4 py-2"></th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {{range .Data.Attempts}}
+            <tr>
+              <td class="px-4 py-2 text-slate-500 whitespace-nowrap">{{datetimeFull .CreatedAt}}</td>
+              <td class="px-3 py-2 min-w-48">
+                {{if and .Task .Topic}}
+                  <a href="/admin/topics/{{.Topic.ID.Hex}}/tasks/{{.Task.ID.Hex}}" class="link">{{.Topic.Title}}</a>
+                  <div class="text-xs text-slate-500">{{truncate 70 .Task.Statement}}</div>
+                {{else}}<span class="text-slate-400">задача удалена</span>{{end}}
+              </td>
+              <td class="px-3 py-2 font-mono break-all">{{.Answer}}</td>
+              <td class="px-4 py-2 text-center">{{if .Correct}}<span class="text-emerald-600" title="верно">✅</span>{{else}}<span class="text-red-500" title="неверно">❌</span>{{end}}</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{else}}<div class="card text-slate-500 text-sm">Ученик ещё не отвечал на задачи.</div>{{end}}
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <form method="post" action="/admin/students/{{$u.ID.Hex}}" class="card space-y-3">
+      <h2 class="font-semibold">Данные ученика</h2>
+      {{template "error_box" $f.Error}}
+      <div>
+        <label class="label" for="lastName">Фамилия</label>
+        <input class="input" id="lastName" name="lastName" value="{{$f.LastName}}" required maxlength="50">
+      </div>
+      <div>
+        <label class="label" for="firstName">Имя</label>
+        <input class="input" id="firstName" name="firstName" value="{{$f.FirstName}}" required maxlength="50">
+      </div>
+      <div>
+        <label class="label" for="group">Группа</label>
+        <select class="input" id="group" name="group" required>
+          {{template "group_options" (dict "Groups" .Data.Groups "Selected" $f.GroupID)}}
+        </select>
+      </div>
+      <div>
+        <label class="label" for="login">Логин</label>
+        <input class="input font-mono" id="login" name="login" value="{{$f.Login}}" required maxlength="32"
+               autocapitalize="none" autocorrect="off" spellcheck="false">
+        <p class="hint">Латиница, цифры, точка, дефис. После смены ученик входит с новым логином.</p>
+      </div>
+      <button class="btn-primary w-full">Сохранить</button>
+    </form>
+
+    <section id="coins" class="card space-y-3">
+      <h2 class="font-semibold">BCoin</h2>
+      <form method="post" action="/admin/students/{{$u.ID.Hex}}/coins" class="space-y-3">
+        <div class="grid grid-cols-[6rem_1fr] gap-2">
+          <div>
+            <label class="label" for="amount">+/−</label>
+            <input class="input" id="amount" name="amount" inputmode="numeric" required placeholder="5 или -3">
+          </div>
+          <div>
+            <label class="label" for="comment">Комментарий</label>
+            <input class="input" id="comment" name="comment" required maxlength="200" placeholder="за олимпиаду">
+          </div>
+        </div>
+        <button class="btn-light w-full">Изменить баланс</button>
+      </form>
+      {{if .Data.Coins}}
+      <ul class="text-sm divide-y divide-slate-100 max-h-72 overflow-y-auto">
+        {{range .Data.Coins}}
+        <li class="flex gap-2 py-1.5">
+          <span class="w-10 text-right tabular-nums font-semibold {{if lt .Amount 0}}text-red-600{{else}}text-emerald-700{{end}}">{{if gt .Amount 0}}+{{end}}{{.Amount}}</span>
+          <span class="flex-1 min-w-0 truncate" title="{{coinReason .}}">{{coinReason .}}</span>
+          <span class="text-xs text-slate-400 whitespace-nowrap">{{datetimeFull .CreatedAt}}</span>
+        </li>
+        {{end}}
+      </ul>
+      {{else}}<p class="text-sm text-slate-500">Движений BCoin ещё не было.</p>{{end}}
+    </section>
+
+    {{if or $u.Nickname $u.AvatarVersion}}
+    <section class="card space-y-3">
+      <h2 class="font-semibold">Аватар и никнейм</h2>
+      <p class="hint">Ученик меняет их сам. Если что-то неуместно — уберите, он сможет поставить другое.</p>
+      {{if $u.AvatarVersion}}
+      <form method="post" action="/admin/students/{{$u.ID.Hex}}/avatar/delete" class="flex items-center gap-3"
+            onsubmit="return confirm('Удалить аватар ученика?')">
+        {{template "avatar" (dict "U" $u "S" "size-12 text-base")}}
+        <button class="btn-light btn-sm">Удалить аватар</button>
+      </form>
+      {{end}}
+      {{with $u.Nickname}}
+      <form method="post" action="/admin/students/{{$u.ID.Hex}}/nickname/reset" class="flex items-center gap-3"
+            onsubmit="return confirm('Убрать никнейм ученика?')">
+        <span class="flex-1 min-w-0 truncate font-medium">{{.}}</span>
+        <button class="btn-light btn-sm">Убрать ник</button>
+      </form>
+      {{end}}
+    </section>
+    {{end}}
+
+    <section class="card space-y-3">
+      <h2 class="font-semibold">Доступ</h2>
+      <form method="post" action="/admin/students/{{$u.ID.Hex}}/block">
+        {{if $u.Blocked}}
+          <input type="hidden" name="blocked" value="0">
+          <button class="btn-light w-full">Разблокировать</button>
+        {{else}}
+          <input type="hidden" name="blocked" value="1">
+          <button class="btn-light w-full" onclick="return confirm('Заблокировать? Ученик сразу выйдет из системы и пропадёт из рейтинга.')">🚫 Заблокировать</button>
+        {{end}}
+      </form>
+      <form method="post" action="/admin/students/{{$u.ID.Hex}}/delete"
+            onsubmit="return confirm('Удалить ученика {{$u.FullName}} навсегда? Прогресс, попытки и BCoin удалятся без возможности восстановления.')">
+        <button class="btn-danger w-full">Удалить ученика</button>
+      </form>
+      <p class="hint">Блокировка обратима, удаление — нет.</p>
+    </section>
+  </aside>
+</div>
+{{end}}

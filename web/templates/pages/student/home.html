@@ -1,0 +1,82 @@
+{{define "content"}}
+{{$h := .Data.Home}}
+<h1 class="h1">Привет, {{.User.FirstName}}! 👋</h1>
+
+{{if .User.MustChangePassword}}
+<div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex flex-wrap items-center gap-3">
+  <span>Ты входишь с паролем от учителя. Можно придумать свой.</span>
+  <a href="/profile/password" class="link font-medium">Сменить пароль →</a>
+</div>
+{{end}}
+
+<div class="card mt-5 flex flex-col sm:flex-row sm:items-center gap-4 bg-linear-to-br from-indigo-600 to-violet-600 border-0 text-white">
+  {{with $h.Continue}}
+    <div class="flex-1 min-w-0">
+      <div class="text-sm text-indigo-100">Продолжить тему</div>
+      <div class="font-semibold text-xl truncate">{{.Title}}</div>
+      <div class="mt-3 max-w-md flex items-center gap-3">
+        <div class="flex-1 h-2 rounded-full bg-white/25 overflow-hidden"><div class="h-full bg-white" style="width: {{.Percent}}%"></div></div>
+        <span class="text-sm tabular-nums text-indigo-100 whitespace-nowrap">{{.Solved}}/{{.Total}} · {{.Percent}}%</span>
+      </div>
+    </div>
+    <a href="/topics/{{.ID.Hex}}" class="btn bg-white text-indigo-700 hover:bg-indigo-50 text-base px-6 py-2.5 font-semibold">Продолжить →</a>
+  {{else}}
+    <div class="flex-1 text-indigo-50">Выбирай тему и решай задачи в любом порядке. За каждую впервые решённую — +1 BCoin 🪙</div>
+    <a href="/topics" class="btn bg-white text-indigo-700 hover:bg-indigo-50 text-base px-6 py-2.5 font-semibold">К задачам →</a>
+  {{end}}
+</div>
+
+{{$s := streak .User}}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 mt-4">
+  <div class="card p-3 sm:p-5">
+    <div class="text-xs sm:text-sm text-slate-500">Баланс</div>
+    <div class="text-2xl sm:text-4xl font-bold text-amber-600 mt-1 whitespace-nowrap">{{.User.Coins}} <span class="text-xl sm:text-3xl">🪙</span></div>
+  </div>
+  <a href="/leaderboard" class="card p-3 sm:p-5 hover:border-indigo-300 transition">
+    <div class="text-xs sm:text-sm text-slate-500">Место в группе</div>
+    <div class="text-2xl sm:text-4xl font-bold mt-1">{{template "place" .Data.GroupPlace}}</div>
+    <div class="text-[11px] sm:text-xs text-slate-500 mt-1">общее: {{template "place" .Data.AllPlace}}</div>
+  </a>
+  <a href="/progress" class="card p-3 sm:p-5 hover:border-indigo-300 transition">
+    <div class="text-xs sm:text-sm text-slate-500">Решено</div>
+    <div class="text-2xl sm:text-4xl font-bold mt-1 whitespace-nowrap">{{$h.Summary.Solved}}<span class="text-sm sm:text-lg text-slate-400 font-medium"> / {{$h.Summary.Total}}</span></div>
+  </a>
+  <div class="card p-3 sm:p-5 {{if $s.Done}}border-orange-200 bg-orange-50/60{{end}}">
+    <div class="text-xs sm:text-sm text-slate-500">Серия</div>
+    <div class="text-2xl sm:text-4xl font-bold mt-1 whitespace-nowrap {{if $s.Done}}text-orange-600{{end}}">
+      <span class="{{if not $s.Done}}grayscale opacity-60{{end}}">🔥</span> {{$s.Days}}<span class="text-sm sm:text-lg text-slate-400 font-medium"> {{plural $s.Days "день" "дня" "дней"}}</span>
+    </div>
+    <div class="text-[11px] sm:text-xs mt-1 {{if and $s.Days (not $s.Done)}}text-orange-700 font-medium{{else}}text-slate-500{{end}}">
+      {{if $s.Done}}Сегодня есть ✓{{if gt $s.Best $s.Days}} · рекорд {{$s.Best}}{{end}}
+      {{else if $s.Days}}Реши задачу сегодня, чтобы не прервать!
+      {{else}}Решай хотя бы одну задачу в день{{if $s.Best}} · рекорд {{$s.Best}}{{end}}{{end}}
+    </div>
+  </div>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2 mt-6 items-start">
+  <section>
+    <h2 class="text-lg font-semibold mb-3">Отложенные задачи</h2>
+    {{if $h.Pending}}
+    <div class="card p-0 divide-y divide-slate-100">
+      {{range $h.Pending}}
+      <a href="/topics/{{.TopicID.Hex}}/tasks/{{.N}}" class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50">
+        <span class="flex items-center justify-center size-8 shrink-0 rounded-full border-2 bg-amber-100 border-amber-300 text-amber-900 text-sm font-semibold">{{.N}}</span>
+        <span class="min-w-0">
+          <span class="block text-xs text-slate-500 truncate">{{.TopicTitle}}</span>
+          <span class="block text-sm truncate">{{truncate 90 .Statement}}</span>
+        </span>
+      </a>
+      {{end}}
+    </div>
+    {{else}}
+    <div class="card text-sm text-slate-500">Отложенных задач нет — так держать! Если откроешь задачу и не решишь, она появится здесь.</div>
+    {{end}}
+  </section>
+
+  <section>
+    <h2 class="text-lg font-semibold mb-3">Рейтинг</h2>
+    {{template "leaderboard" .Data.Board}}
+  </section>
+</div>
+{{end}}

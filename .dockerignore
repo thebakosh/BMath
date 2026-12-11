@@ -1,0 +1,9 @@
+.git
+.env
+.idea
+.vscode
+*.md
+bmath
+bmath.exe
+node_modules
+web/styles

@@ -1,0 +1,69 @@
+{{define "content"}}
+{{$topic := .Data.Topic}}
+<a href="/admin/topics" class="text-sm link">← Темы</a>
+<div class="flex flex-wrap items-center gap-3 mt-2">
+  <h1 class="h1 mr-auto">{{$topic.Title}} {{template "published_badge" $topic.Published}}</h1>
+  {{if .Data.Tasks}}<a href="/topics/{{$topic.ID.Hex}}/tasks/1" class="btn-light">👀 Как видит ученик</a>{{end}}
+  <a href="/admin/topics/{{$topic.ID.Hex}}/tasks/new" class="btn-primary">+ Задача</a>
+</div>
+<p class="text-slate-500 mt-1">{{$topic.Grade}} класс · задач: {{len .Data.Tasks}}{{if ne (len .Data.Tasks) .Data.Published}}, опубликовано {{.Data.Published}}{{end}}</p>
+
+<div class="grid gap-6 lg:grid-cols-[1fr_20rem] mt-6 items-start">
+  {{/* Задачи */}}
+  <section>
+    {{if .Data.Tasks}}
+    <ol class="space-y-3">
+      {{$last := len .Data.Tasks}}
+      {{range $i, $t := .Data.Tasks}}
+      <li id="task-{{$t.ID.Hex}}" class="card p-4 flex gap-4 {{if not $t.Published}}bg-slate-50{{end}}">
+        <div class="flex flex-col items-center gap-1 shrink-0">
+          <span class="flex items-center justify-center size-8 rounded-full bg-indigo-50 text-indigo-700 font-semibold text-sm">{{add $i 1}}</span>
+          <form method="post" action="/admin/topics/{{$topic.ID.Hex}}/tasks/{{$t.ID.Hex}}/move">
+            <input type="hidden" name="dir" value="up">
+            <button class="text-slate-400 hover:text-slate-800 disabled:opacity-20 cursor-pointer" title="Выше" {{if eq $i 0}}disabled{{end}}>▲</button>
+          </form>
+          <form method="post" action="/admin/topics/{{$topic.ID.Hex}}/tasks/{{$t.ID.Hex}}/move">
+            <input type="hidden" name="dir" value="down">
+            <button class="text-slate-400 hover:text-slate-800 disabled:opacity-20 cursor-pointer" title="Ниже" {{if eq (add $i 1) $last}}disabled{{end}}>▼</button>
+          </form>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="statement">{{$t.Statement}}</div>
+          <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <span class="text-slate-500">{{if eq $t.AnswerType "number"}}Число:{{else}}Текст:{{end}}</span>
+            {{range $t.Answers}}<code class="rounded bg-emerald-50 text-emerald-800 px-1.5 py-0.5">{{.}}</code>{{end}}
+            {{template "published_badge" $t.Published}}
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 shrink-0">
+          <a class="btn-light btn-sm" href="/admin/topics/{{$topic.ID.Hex}}/tasks/{{$t.ID.Hex}}">Изменить</a>
+          <form method="post" action="/admin/topics/{{$topic.ID.Hex}}/tasks/{{$t.ID.Hex}}/delete"
+                onsubmit="return confirm('Удалить задачу №{{add $i 1}}?')">
+            <button class="btn-danger btn-sm w-full">Удалить</button>
+          </form>
+        </div>
+      </li>
+      {{end}}
+    </ol>
+    {{else}}
+    <div class="card text-center text-slate-500 py-12">
+      В теме пока нет задач. <a href="/admin/topics/{{$topic.ID.Hex}}/tasks/new" class="link">Добавьте первую</a>.
+    </div>
+    {{end}}
+  </section>
+
+  {{/* Настройки темы */}}
+  <aside class="space-y-4">
+    <form method="post" action="/admin/topics/{{$topic.ID.Hex}}" class="card space-y-4">
+      <h2 class="font-semibold">Настройки темы</h2>
+      {{template "error_box" .Data.Error}}
+      {{template "topic_fields" (dict "Topic" $topic "Grades" .Data.Grades)}}
+      <button class="btn-primary w-full">Сохранить</button>
+    </form>
+    <form method="post" action="/admin/topics/{{$topic.ID.Hex}}/delete"
+          onsubmit="return confirm('Удалить тему «{{$topic.Title}}» и все её задачи ({{len .Data.Tasks}})? Это нельзя отменить.')">
+      <button class="btn-danger w-full">Удалить тему</button>
+    </form>
+  </aside>
+</div>
+{{end}}

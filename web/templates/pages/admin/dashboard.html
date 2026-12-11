@@ -1,0 +1,79 @@
+{{define "content"}}
+{{$a := .Data.Activity}}
+<div class="flex flex-wrap items-center gap-3">
+  <h1 class="h1 mr-auto">Дашборд</h1>
+  <a href="/admin/backups" class="btn-light" title="Автобэкап раз в сутки, скачивание, отправка на почту">💾 Бэкапы</a>
+</div>
+
+<div class="grid gap-4 grid-cols-2 md:grid-cols-4 mt-6">
+  <a href="/admin/students" class="card hover:border-indigo-300 transition">
+    <div class="text-sm text-slate-500">Учеников</div>
+    <div class="text-3xl font-bold mt-1">{{.Data.Students}}</div>
+  </a>
+  <a href="/admin/groups" class="card hover:border-indigo-300 transition">
+    <div class="text-sm text-slate-500">Групп</div>
+    <div class="text-3xl font-bold mt-1">{{.Data.Groups}}</div>
+  </a>
+  <a href="/admin/topics" class="card hover:border-indigo-300 transition">
+    <div class="text-sm text-slate-500">Тем</div>
+    <div class="text-3xl font-bold mt-1">{{.Data.Topics}}</div>
+  </a>
+  <a href="/admin/topics" class="card hover:border-indigo-300 transition">
+    <div class="text-sm text-slate-500">Задач</div>
+    <div class="text-3xl font-bold mt-1">{{.Data.Tasks}}</div>
+  </a>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-[1fr_1.4fr] mt-4">
+  <div class="card">
+    <h2 class="font-semibold">Активность</h2>
+    <dl class="grid grid-cols-2 gap-4 mt-3">
+      <div><dt class="text-sm text-slate-500">Решено сегодня</dt><dd class="text-3xl font-bold text-emerald-600">{{$a.SolvedToday}}</dd></div>
+      <div><dt class="text-sm text-slate-500">Решено за 7 дней</dt><dd class="text-3xl font-bold">{{$a.SolvedWeek}}</dd></div>
+      <div><dt class="text-sm text-slate-500">Ответов сегодня</dt><dd class="text-2xl font-semibold">{{$a.AttemptsToday}}</dd></div>
+      <div><dt class="text-sm text-slate-500">Заходили сегодня</dt><dd class="text-2xl font-semibold">{{$a.ActiveToday}} <span class="text-sm font-normal text-slate-500">{{plural $a.ActiveToday "ученик" "ученика" "учеников"}}</span></dd></div>
+    </dl>
+  </div>
+  <div class="card">
+    <h2 class="font-semibold">Решено задач по дням</h2>
+    <div class="flex items-end gap-2 h-36 mt-4" role="img" aria-label="Решённые задачи за последние 7 дней">
+      {{range $a.Days}}
+      <div class="flex-1 h-full flex flex-col items-center justify-end gap-1">
+        <span class="text-xs tabular-nums text-slate-600">{{.N}}</span>
+        <div class="w-full max-w-10 rounded-t bg-indigo-500" style="height: {{barHeight .N $a.MaxDay}}%"></div>
+      </div>
+      {{end}}
+    </div>
+    <div class="flex gap-2 mt-1">
+      {{range $a.Days}}<span class="flex-1 text-center text-[11px] text-slate-500">{{dayLabel .Date}}</span>{{end}}
+    </div>
+  </div>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-3 mt-4">
+  <a href="/admin/progress" class="card hover:border-indigo-300 transition">
+    <div class="font-semibold">📊 Прогресс</div>
+    <p class="text-sm text-slate-500 mt-1">Матрица «ученики × темы»: кто где отстаёт.</p>
+  </a>
+  <a href="/admin/leaderboard" class="card hover:border-indigo-300 transition">
+    <div class="font-semibold">🏆 Рейтинг</div>
+    <p class="text-sm text-slate-500 mt-1">Лидерборды групп и общий, сброс в начале четверти.</p>
+  </a>
+  <a href="/admin/import" class="card hover:border-indigo-300 transition">
+    <div class="font-semibold">📥 Импорт задач</div>
+    <p class="text-sm text-slate-500 mt-1">Много задач сразу из CSV или JSON.</p>
+  </a>
+</div>
+
+{{if not .Data.Students}}
+<div class="card mt-4">
+  <h2 class="font-semibold text-lg">Быстрый старт</h2>
+  <ol class="list-decimal list-inside text-slate-700 mt-3 space-y-2">
+    <li><a class="link" href="/admin/groups">Создайте группу</a> (например «6А»).</li>
+    <li><a class="link" href="/admin/students/bulk">Добавьте учеников списком</a> — логины и пароли сгенерируются сами.</li>
+    <li>Распечатайте карточки доступа, разрежьте и раздайте на уроке.</li>
+    <li><a class="link" href="/admin/topics">Заведите темы и задачи</a> или <a class="link" href="/admin/import">загрузите их файлом</a>.</li>
+  </ol>
+</div>
+{{end}}
+{{end}}

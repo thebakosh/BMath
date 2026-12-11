@@ -1,0 +1,24 @@
+{{define "content"}}
+<h1 class="h1">Задачи</h1>
+<p class="text-slate-500 mt-1">Выбирай любую тему и любую задачу. За каждую впервые решённую — +1 BCoin 🪙</p>
+
+{{range .Data.ByGrade}}
+<section class="mt-8">
+  <h2 class="text-lg font-semibold">{{.Grade}} класс</h2>
+  <div class="grid gap-3 sm:grid-cols-2 mt-3">
+    {{range .Topics}}
+    <a href="/topics/{{.ID.Hex}}" class="card p-4 hover:border-indigo-300 hover:shadow transition flex flex-col {{if eq .State "done"}}border-emerald-200{{end}}">
+      <div class="flex items-start gap-2">
+        <div class="font-semibold flex-1">{{.Title}}</div>
+        {{template "topic_state" .}}
+      </div>
+      {{with .Description}}<div class="text-sm text-slate-500 mt-1">{{.}}</div>{{end}}
+      <div class="mt-auto pt-3">{{template "progress_bar" .}}</div>
+    </a>
+    {{end}}
+  </div>
+</section>
+{{else}}
+<div class="card mt-6 text-center text-slate-500 py-12">Темы пока не опубликованы. Загляни позже!</div>
+{{end}}
+{{end}}

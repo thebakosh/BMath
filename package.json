@@ -1,0 +1,13 @@
+{
+  "name": "bmath-frontend",
+  "private": true,
+  "description": "Сборка CSS (Tailwind v4). Результат web/static/tailwind.css лежит в репозитории — Go-серверу Node не нужен.",
+  "scripts": {
+    "css": "tailwindcss -i web/styles/input.css -o web/static/tailwind.css --minify",
+    "css:watch": "tailwindcss -i web/styles/input.css -o web/static/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

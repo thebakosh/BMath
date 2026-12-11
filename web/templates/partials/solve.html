@@ -1,0 +1,64 @@
+{{/* Баланс BCoin в навбаре. dict: Coins, OOB. */}}
+{{define "coin_balance"}}
+<span id="coin-balance" {{if .OOB}}hx-swap-oob="true"{{end}}
+      class="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 px-3 py-1 text-sm font-semibold {{if .OOB}}coin-bump{{end}}" title="Баланс BCoin">
+  {{.Coins}} 🪙
+</span>
+{{end}}
+
+{{/* Огонёк серии в навбаре. dict: Days, Done, OOB. Серый — сегодня ещё не решал. */}}
+{{define "streak_badge"}}
+<span id="streak-badge" {{if .OOB}}hx-swap-oob="true"{{end}}
+      class="inline-flex items-center gap-0.5 rounded-full px-2.5 py-1 text-sm font-semibold tabular-nums {{if .Done}}bg-orange-100 text-orange-700{{else}}bg-slate-100 text-slate-500{{end}} {{if .OOB}}coin-bump{{end}}"
+      title="{{if .Done}}Серия: {{.Days}} {{plural .Days "день" "дня" "дней"}} подряд. Сегодня задача уже решена 💪{{else if .Days}}Серия: {{.Days}} {{plural .Days "день" "дня" "дней"}}. Реши задачу сегодня, чтобы не прервать!{{else}}Реши задачу сегодня — начнётся серия{{end}}">
+  <span class="{{if not .Done}}grayscale opacity-70{{end}}" aria-hidden="true">🔥</span>{{.Days}}<span class="sr-only"> {{plural .Days "день" "дня" "дней"}} подряд</span>
+</span>
+{{end}}
+
+{{/* Кружок задачи. dict: Item (service.TaskItem), Current (номер открытой), TopicID, OOB. */}}
+{{define "task_circle"}}
+<a id="circle-{{.Item.N}}" {{if .OOB}}hx-swap-oob="true"{{end}}
+   href="/topics/{{.TopicID}}/tasks/{{.Item.N}}"
+   class="flex items-center justify-center size-10 rounded-full border-2 text-sm font-semibold transition {{statusClass .Item.Status}} {{if eq .Item.N .Current}}ring-2 ring-indigo-500 ring-offset-2{{end}} {{if not .Item.Task.Published}}border-dashed{{end}}"
+   title="Задача {{.Item.N}}: {{statusName .Item.Status}}"
+   {{if eq .Item.N .Current}}aria-current="page"{{end}}>{{.Item.N}}</a>
+{{end}}
+
+{{/* Прогресс по теме. dict: View (service.TopicView), OOB. */}}
+{{define "topic_progress"}}
+<div id="topic-progress" {{if .OOB}}hx-swap-oob="true"{{end}} class="mt-3">
+  <div class="flex justify-between text-sm text-slate-600">
+    <span>Решено {{.View.Solved}} из {{.View.Total}}</span>
+    <span>{{.View.Percent}}%{{if and .View.Total (eq .View.Solved .View.Total)}} · тема завершена ✅{{end}}</span>
+  </div>
+  <div class="mt-1 h-2 rounded-full bg-slate-200 overflow-hidden">
+    <div class="h-full bg-emerald-500 transition-all" style="width: {{.View.Percent}}%"></div>
+  </div>
+</div>
+{{end}}
+
+{{/* Ответ на проверку (HTMX). Данные: service.AnswerResult. */}}
+{{define "answer_result"}}
+{{if .Empty}}
+  <div class="alert-err">Введи ответ в поле выше.</div>
+{{else if .NotNumber}}
+  <div class="rounded-lg border border-amber-200 bg-amber-50 text-amber-900 px-4 py-3 text-sm">Нужно ввести число: например <b>12</b>, <b>-3</b>, <b>0,75</b>, <b>3/4</b> или <b>1 1/2</b> — без единиц измерения и знака %. Попытка не засчитана.</div>
+{{else if .TooFast}}
+  <div class="rounded-lg border border-amber-200 bg-amber-50 text-amber-900 px-4 py-3 text-sm">Не так быстро ⏳ Подожди пару секунд и попробуй снова.</div>
+{{else if .Correct}}
+  <div class="alert-ok text-base flex flex-wrap items-center gap-3">
+    <span><b>✅ Верно!</b>
+      {{if .Preview}}Режим учителя — ничего не сохраняется.
+      {{else if .FirstSolve}}+1 BCoin 🪙{{if .StreakUp}}{{if gt .Streak 1}} · 🔥 Серия: {{.Streak}} {{plural .Streak "день" "дня" "дней"}} подряд!{{else}} · 🔥 Серия началась — возвращайся завтра!{{end}}{{end}}
+      {{else}}Задача уже была решена, BCoin повторно не начисляется.{{end}}
+    </span>
+    {{if lt .Item.N .View.Total}}<a href="/topics/{{.View.Topic.ID.Hex}}/tasks/{{add .Item.N 1}}" class="btn-primary ml-auto">Следующая →</a>{{end}}
+  </div>
+{{else}}
+  <div class="alert-err text-base"><b>❌ Неверно</b>, попробуй ещё раз.{{if .Preview}} (режим учителя){{end}}</div>
+{{end}}
+{{if not .Preview}}{{template "coin_balance" (dict "Coins" .Coins "OOB" true)}}{{end}}
+{{if .StreakUp}}{{template "streak_badge" (dict "Days" .Streak "Done" true "OOB" true)}}{{end}}
+{{template "task_circle" (dict "Item" .Item "Current" .Item.N "TopicID" .View.Topic.ID.Hex "OOB" true)}}
+{{template "topic_progress" (dict "View" .View "OOB" true)}}
+{{end}}
